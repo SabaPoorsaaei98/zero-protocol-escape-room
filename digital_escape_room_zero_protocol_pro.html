@@ -1,0 +1,3629 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIGITAL ESCAPE ROOM: ZERO PROTOCOL | اتاق فرار دیجیتال</title>
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & RESET (DARK SCI-FI LAB 09 THEME)
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #04070d;
+      --bg-navy: #0a1222;
+      --bg-panel: rgba(11, 20, 38, 0.84);
+      --bg-terminal: #03060c;
+      --cyan: #00f3ff;
+      --cyan-dim: rgba(0, 243, 255, 0.16);
+      --green: #00ff88;
+      --green-dim: rgba(0, 255, 136, 0.16);
+      --crimson: #ff2a55;
+      --crimson-dim: rgba(255, 42, 85, 0.18);
+      --amber: #ffb800;
+      --amber-dim: rgba(255, 184, 0, 0.16);
+      --text-main: #e6f1ff;
+      --text-muted: #93a8cc;
+      --border-glow: rgba(0, 243, 255, 0.35);
+      --font-fa: Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: Consolas, 'Courier New', monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(0, 243, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(0, 255, 136, 0.06) 0%, transparent 45%),
+        linear-gradient(180deg, #04070d 0%, #081020 100%);
+      color: var(--text-main);
+      font-family: var(--font-fa);
+      line-height: 1.65;
+      overflow-x: hidden;
+      direction: rtl;
+    }
+
+    /* Subtle CRT Scanline Overlay */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.2) 50%
+      );
+      background-size: 100% 4px;
+    }
+
+    /* Low Time (< 5 min) Red Alert Vignette */
+    .danger-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9997;
+      box-shadow: inset 0 0 90px rgba(255, 42, 85, 0);
+      transition: box-shadow 0.5s ease;
+    }
+    body.low-time .danger-vignette {
+      animation: pulseRedAlert 1.4s infinite alternate;
+    }
+    @keyframes pulseRedAlert {
+      0% { box-shadow: inset 0 0 40px rgba(255, 42, 85, 0.16); }
+      100% { box-shadow: inset 0 0 115px rgba(255, 42, 85, 0.58); }
+    }
+
+    /* Stage Solve Green Flash */
+    .success-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: radial-gradient(circle, rgba(0, 255, 136, 0.36), transparent 72%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .success-flash.active {
+      opacity: 1;
+    }
+
+    /* Utility Classes */
+    .hidden { display: none !important; }
+    .ltr { direction: ltr; text-align: left; }
+    .mono { font-family: var(--font-mono); }
+    .text-cyan { color: var(--cyan); }
+    .text-green { color: var(--green); }
+    .text-crimson { color: var(--crimson); }
+    .text-amber { color: var(--amber); }
+    .text-muted { color: var(--text-muted); }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(0, 243, 255, 0.04);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.16), rgba(0, 243, 255, 0.04));
+      color: var(--cyan);
+      font-family: var(--font-fa);
+      font-size: 0.94rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.15);
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--cyan);
+      color: #030711;
+      box-shadow: 0 0 22px rgba(0, 243, 255, 0.6);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      border-color: var(--green);
+      color: var(--green);
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.18), rgba(0, 255, 136, 0.05));
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.18);
+    }
+    .btn-green:hover:not(:disabled) {
+      background: var(--green);
+      color: #030711;
+      box-shadow: 0 0 22px rgba(0, 255, 136, 0.6);
+    }
+
+    .btn-amber {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: linear-gradient(135deg, rgba(255, 184, 0, 0.16), rgba(255, 184, 0, 0.04));
+    }
+    .btn-amber:hover:not(:disabled) {
+      background: var(--amber);
+      color: #030711;
+      box-shadow: 0 0 20px rgba(255, 184, 0, 0.5);
+    }
+
+    .btn-crimson {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: linear-gradient(135deg, rgba(255, 42, 85, 0.16), rgba(255, 42, 85, 0.04));
+    }
+    .btn-crimson:hover:not(:disabled) {
+      background: var(--crimson);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 42, 85, 0.5);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    /* Inputs & Selects */
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      background: rgba(3, 8, 18, 0.92);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-fa);
+      font-size: 0.94rem;
+      outline: none;
+      transition: var(--transition);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.3);
+    }
+
+    /* ==========================================================================
+       2. SECURITY BLAST DOORS ANIMATION (TRANSITION BETWEEN STAGES)
+       ========================================================================== */
+    #blast-door-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      pointer-events: none;
+      display: flex;
+      overflow: hidden;
+    }
+    .door-panel {
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(135deg, #09111e 0%, #040811 100%);
+      border: 2px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.7s cubic-bezier(0.77, 0, 0.175, 1);
+      position: relative;
+    }
+    .door-left {
+      transform: translateX(100%);
+      border-left: 4px solid var(--cyan);
+      box-shadow: inset -15px 0 30px rgba(0, 243, 255, 0.15);
+    }
+    .door-right {
+      transform: translateX(-100%);
+      border-right: 4px solid var(--cyan);
+      box-shadow: inset 15px 0 30px rgba(0, 243, 255, 0.15);
+    }
+    #blast-door-overlay.closed .door-left,
+    #blast-door-overlay.closed .door-right {
+      transform: translateX(0);
+    }
+    .door-emblem {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #050b16;
+      border: 2px solid var(--green);
+      color: var(--green);
+      padding: 16px 28px;
+      border-radius: 50px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    #blast-door-overlay.closed .door-emblem {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       3. CINEMATIC STORY INTRO & START SCREEN
+       ========================================================================== */
+    #cinematic-intro {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .intro-frame {
+      max-width: 1060px;
+      width: 100%;
+      padding: 28px;
+      border: 1px solid rgba(255, 42, 85, 0.45);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.85), inset 0 0 30px rgba(255, 42, 85, 0.08);
+      position: relative;
+    }
+    .surveillance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 880px) {
+      .surveillance-grid { grid-template-columns: 1fr; }
+    }
+    .cam-feed-box {
+      background: #02050b;
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cam-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--crimson);
+      margin-bottom: 8px;
+    }
+    .rec-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+      animation: blinkRec 1s infinite alternate;
+      margin-left: 6px;
+    }
+    @keyframes blinkRec {
+      0% { opacity: 0.25; }
+      100% { opacity: 1; }
+    }
+    @keyframes eyeScan {
+      0%, 100% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+    }
+    @keyframes radarSweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .zero-pupil-anim {
+      animation: eyeScan 3.4s ease-in-out infinite;
+    }
+    .radar-arm-anim {
+      transform-origin: 180px 115px;
+      animation: radarSweep 4s linear infinite;
+    }
+    .typewriter-terminal {
+      background: rgba(2, 6, 14, 0.92);
+      border: 1px solid rgba(0, 243, 255, 0.28);
+      border-right: 4px solid var(--crimson);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      min-height: 220px;
+      font-size: 0.98rem;
+      line-height: 1.85;
+      color: #e4f1ff;
+    }
+    .cursor-blink {
+      display: inline-block;
+      width: 9px;
+      height: 1.1em;
+      background: var(--cyan);
+      vertical-align: middle;
+      margin-right: 4px;
+      animation: blinkRec 0.65s infinite alternate;
+    }
+    .locked-directive-box {
+      background: rgba(255, 42, 85, 0.08);
+      border: 1px solid rgba(255, 42, 85, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    #start-screen {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 26px 20px 60px;
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(0, 243, 255, 0.08);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      color: var(--cyan);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: clamp(1.75rem, 4vw, 2.85rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 0 22px rgba(0, 243, 255, 0.65);
+    }
+    .hero-subtitle {
+      font-size: 1.12rem;
+      color: var(--green);
+      margin-top: 6px;
+      font-weight: bold;
+    }
+
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+    }
+    @media (max-width: 900px) {
+      .start-grid { grid-template-columns: 1fr; }
+    }
+
+    .card-padding {
+      padding: 24px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.14rem;
+      color: var(--cyan);
+      border-bottom: 1px solid rgba(0, 243, 255, 0.22);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .story-box {
+      background: rgba(3, 8, 18, 0.78);
+      border-right: 4px solid var(--crimson);
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+      color: #dbe8ff;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .rules-list li {
+      background: rgba(0, 243, 255, 0.05);
+      border: 1px solid rgba(0, 243, 255, 0.18);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+      color: var(--cyan);
+      font-weight: bold;
+    }
+
+    .radio-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .radio-card {
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      background: rgba(3, 8, 18, 0.85);
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.86rem;
+    }
+    .radio-card.selected {
+      border-color: var(--green);
+      background: rgba(0, 255, 136, 0.14);
+      color: var(--green);
+      box-shadow: 0 0 14px rgba(0, 255, 136, 0.25);
+      font-weight: bold;
+    }
+
+    .resume-banner {
+      background: linear-gradient(90deg, rgba(255, 184, 0, 0.16), rgba(0, 243, 255, 0.12));
+      border: 1px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       4. MAIN GAME HUD & WORKSPACE LAYOUT
+       ========================================================================== */
+    #game-screen {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 18px 40px;
+    }
+
+    .top-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hud-team-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      background: rgba(0, 243, 255, 0.08);
+    }
+    .badge-green {
+      border-color: rgba(0, 255, 136, 0.4);
+      background: rgba(0, 255, 136, 0.1);
+      color: var(--green);
+    }
+    .badge-amber {
+      border-color: rgba(255, 184, 0, 0.4);
+      background: rgba(255, 184, 0, 0.1);
+      color: var(--amber);
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .stat-pill {
+      background: rgba(3, 8, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      min-width: 88px;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+    }
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: bold;
+    }
+    .timer-val {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+    }
+    body.low-time .timer-val {
+      color: var(--crimson);
+      text-shadow: 0 0 12px rgba(255, 42, 85, 0.8);
+    }
+
+    .hud-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Stage Progress Stepper */
+    .stage-stepper {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) {
+      .stage-stepper { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .stage-stepper { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .step-node {
+      background: rgba(8, 15, 30, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: not-allowed;
+      opacity: 0.55;
+      transition: var(--transition);
+    }
+    .step-node.unlocked {
+      opacity: 1;
+      cursor: pointer;
+      border-color: rgba(0, 243, 255, 0.35);
+    }
+    .step-node.active {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.18), rgba(10, 18, 34, 0.92));
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.25);
+    }
+    .step-node.completed {
+      opacity: 1;
+      cursor: pointer;
+      border-color: var(--green);
+      background: rgba(0, 255, 136, 0.08);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(0, 243, 255, 0.15);
+      border: 1px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .step-node.completed .step-num {
+      background: var(--green);
+      color: #030711;
+      border-color: var(--green);
+    }
+    .step-info {
+      overflow: hidden;
+    }
+    .step-title-en {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cyan);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-title-fa {
+      font-size: 0.82rem;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Workspace Split */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 375px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    /* AI ZERO Panel */
+    .zero-panel {
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+    }
+    .zero-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(0, 243, 255, 0.25);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .zero-core-svg {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      animation: floatCore 3s ease-in-out infinite;
+    }
+    @keyframes floatCore {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .zero-dialogue-box {
+      background: var(--bg-terminal);
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      border-right: 3px solid var(--cyan);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      min-height: 110px;
+      font-size: 0.91rem;
+      color: #d4f7ff;
+      margin-bottom: 14px;
+    }
+    .zero-dialogue-box.alert-mode {
+      border-color: var(--crimson);
+      border-right-color: var(--crimson);
+      color: #ffd6df;
+    }
+    .zero-dialogue-box.success-mode {
+      border-color: var(--green);
+      border-right-color: var(--green);
+      color: #d4ffea;
+    }
+
+    /* Hints & Clues Box */
+    .hint-box {
+      background: rgba(255, 184, 0, 0.06);
+      border: 1px solid rgba(255, 184, 0, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .hint-item {
+      background: rgba(3, 8, 18, 0.85);
+      border-right: 3px solid var(--amber);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      color: #ffe8a3;
+    }
+
+    /* Collected Keys Inventory */
+    .inventory-box {
+      background: rgba(0, 255, 136, 0.05);
+      border: 1px solid rgba(0, 255, 136, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .inv-slot {
+      background: var(--bg-terminal);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.77rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .inv-slot.unlocked {
+      border-style: solid;
+      border-color: var(--green);
+      color: var(--green);
+      font-family: var(--font-mono);
+      font-weight: bold;
+    }
+
+    /* ==========================================================================
+       5. PUZZLE SPECIFIC INTERACTIVE COMPONENTS
+       ========================================================================== */
+    .stage-container {
+      padding: 22px;
+    }
+    .stage-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(0, 243, 255, 0.25);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .puzzle-card {
+      background: rgba(4, 9, 20, 0.75);
+      border: 1px solid rgba(0, 243, 255, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .puzzle-card h3 {
+      color: var(--cyan);
+      font-size: 1.02rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scaffold-note {
+      background: rgba(0, 255, 136, 0.08);
+      border-right: 3px solid var(--green);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #caffea;
+      margin-bottom: 12px;
+    }
+
+    .bonus-card {
+      background: linear-gradient(135deg, rgba(255, 184, 0, 0.08), rgba(4, 9, 20, 0.85));
+      border: 1px solid rgba(255, 184, 0, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-top: 18px;
+    }
+    .bonus-card h3 {
+      color: var(--amber);
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .edu-card {
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.12), rgba(4, 15, 25, 0.92));
+      border: 1px solid var(--green);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-top: 18px;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Drag & Drop / Reorderable List */
+    .sortable-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sortable-item {
+      background: rgba(12, 24, 48, 0.92);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: grab;
+      user-select: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .sortable-item:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 243, 255, 0.12);
+    }
+    .sortable-item.dragging {
+      opacity: 0.5;
+      border-style: dashed;
+    }
+    .order-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .order-btn {
+      background: rgba(0, 243, 255, 0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .order-btn:hover:not(:disabled) {
+      background: var(--cyan);
+      color: #000;
+    }
+    .order-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Stage 2 Cipher Interactive Wheel & Grid */
+    .cipher-wheel-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-terminal);
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 243, 255, 0.25);
+    }
+    .alphabet-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      direction: ltr;
+      margin-top: 8px;
+    }
+    .alpha-cell {
+      width: 30px;
+      text-align: center;
+      background: rgba(0, 243, 255, 0.08);
+      border: 1px solid rgba(0, 243, 255, 0.25);
+      border-radius: 4px;
+      padding: 3px 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .alpha-cell span {
+      display: block;
+      color: var(--green);
+      font-weight: bold;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      margin-top: 2px;
+      padding-top: 2px;
+    }
+
+    /* Stage 3 SOC Tabs & Tables */
+    .soc-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .soc-tab {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      background: rgba(4, 10, 22, 0.85);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: bold;
+    }
+    .soc-tab.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 243, 255, 0.15);
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(0, 243, 255, 0.25);
+      border-radius: 8px;
+    }
+    table.cyber-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    table.cyber-table th, table.cyber-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: right;
+    }
+    table.cyber-table th {
+      background: rgba(0, 243, 255, 0.12);
+      color: var(--cyan);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    table.cyber-table tr:hover {
+      background: rgba(0, 243, 255, 0.05);
+    }
+
+    .email-item {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(3, 8, 18, 0.88);
+    }
+    .email-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    /* Stage 4 Python Code Editor */
+    .code-editor {
+      background: #02050a;
+      border: 1px solid rgba(0, 255, 136, 0.35);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #a9ffcb;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+    .code-line-num {
+      display: inline-block;
+      width: 24px;
+      color: #4f668a;
+      user-select: none;
+    }
+    .code-inline-select {
+      background: #0d1d36 !important;
+      border: 1px solid var(--amber) !important;
+      color: var(--amber) !important;
+      font-family: var(--font-mono) !important;
+      padding: 2px 6px !important;
+      border-radius: 4px !important;
+      width: auto !important;
+      display: inline-block !important;
+      font-size: 0.88rem !important;
+    }
+    .terminal-output {
+      background: #010306;
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--cyan);
+      direction: ltr;
+      text-align: left;
+      margin-top: 10px;
+      min-height: 62px;
+      white-space: pre-wrap;
+    }
+
+    /* ==========================================================================
+       6. PAUSE OVERLAY, TOAST, END SCREEN & MODALS
+       ========================================================================== */
+    #pause-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(3, 6, 14, 0.97);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(110px);
+      z-index: 9800;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.94rem;
+      background: #081326;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    #toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #end-screen {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+    .report-stat {
+      background: rgba(4, 10, 22, 0.88);
+      border: 1px solid rgba(0, 243, 255, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+    }
+    .rank-banner {
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.16), rgba(0, 255, 136, 0.16));
+      border: 2px solid var(--green);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      margin: 20px 0;
+      box-shadow: 0 0 28px rgba(0, 255, 136, 0.25);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9600;
+      background: rgba(2, 5, 12, 0.9);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-box {
+      max-width: 880px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+  </style>
+  <style>
+    /* PRO LAYER */
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .pro-end { margin-top: 18px; padding: 16px; text-align: right; }
+    .pro-end h3 { margin: 6px 0 10px; }
+    .pro-bonus { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pro-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: .9rem; }
+    .pro-table th, .pro-table td { padding: 7px 8px; border-bottom: 1px solid var(--border-glow); text-align: center; }
+    .pro-table th { color: var(--text-muted); font-weight: 600; }
+    .pro-table tr.me td { background: var(--green-dim); color: var(--green); font-weight: 700; }
+    .pro-fac { position: fixed; inset: 0; z-index: 99999; background: rgba(3,6,12,.82); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .pro-fac-box { display: flex; flex-direction: column; gap: 10px; min-width: min(380px, 92vw); padding: 20px; }
+    .pro-glitch { position: fixed; top: 14%; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 10px 18px;
+      border: 1px solid var(--crimson); background: rgba(20,2,8,.92); color: var(--crimson); letter-spacing: 1px;
+      opacity: 0; pointer-events: none; transition: opacity .15s; text-shadow: 2px 0 var(--cyan), -2px 0 var(--crimson); }
+    .pro-glitch.on { opacity: 1; }
+    body.pro-shake #stage-workspace { animation: proShake .35s steps(2) 3; }
+    @keyframes proShake { 0%{transform:translate(0)} 25%{transform:translate(-3px,1px)} 50%{transform:translate(3px,-1px)} 100%{transform:translate(0)} }
+    .pro-cert { display: none; }
+    @media print {
+      body > *:not(#pro-cert) { display: none !important; }
+      #pro-cert { display: block !important; position: static; color: #111; background: #fff; text-align: center;
+        border: 6px double #0a1222; padding: 60px 40px; margin: 20px; direction: rtl; font-family: var(--font-fa); }
+      #pro-cert h1 { font-size: 2.4rem; margin: 18px 0; } #pro-cert h2 { font-size: 2rem; color: #b0002a; margin: 14px 0; }
+      #pro-cert p, #pro-cert h3 { margin: 12px 0; } .pc-eyebrow { letter-spacing: 4px; font-family: monospace; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+  <style>
+    .pro-fac-stat { font-size: .8rem; color: var(--cyan); }
+  </style>
+  <style>
+    .pro-audio { display: inline-flex; align-items: center; gap: 6px; }
+    .pro-audio input[type=range] { width: 80px; direction: ltr; }
+    .pro-lesson { margin-bottom: 14px; padding: 10px 14px; border: 1px dashed var(--green); border-radius: var(--radius-sm); background: var(--green-dim); }
+    .pro-lesson summary { cursor: pointer; font-weight: 700; color: var(--green); }
+    .pro-lesson p { margin-top: 8px; line-height: 2; font-size: .93rem; }
+  </style>
+</head>
+<body>
+  <!-- Atmospheric Visual Layers -->
+  <div class="scanlines"></div>
+  <div class="danger-vignette"></div>
+  <div class="success-flash" id="success-flash"></div>
+  <div id="toast-msg"></div>
+
+  <!-- Security Blast Doors Animation -->
+  <div id="blast-door-overlay">
+    <div class="door-panel door-left"></div>
+    <div class="door-emblem" id="door-status-text">ACCESS GRANTED // دروازه امنیتی باز شد</div>
+    <div class="door-panel door-right"></div>
+  </div>
+
+  <!-- ========================================================================
+       VIEW 0: CINEMATIC STORY-FIRST LANDING EXPERIENCE
+       ======================================================================== -->
+  <section id="cinematic-intro">
+    <div class="glass-panel intro-frame">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid rgba(255,42,85,0.3); padding-bottom:14px; margin-bottom:20px;">
+        <div class="logo-badge" style="margin-bottom:0; border-color:var(--crimson); color:var(--crimson); background:rgba(255,42,85,0.1);">
+          <span class="rec-dot"></span>
+          <span class="mono">DISTRESS SIGNAL // LAB 09 LOCKDOWN [2045.11.09]</span>
+        </div>
+        <button class="btn btn-sm" id="btn-intro-audio">🔇 فعال‌سازی صدای محیطی</button>
+      </div>
+
+      <div class="surveillance-grid">
+        <!-- Animated Surveillance & ZERO Core Eye Visual -->
+        <div class="cam-feed-box">
+          <div class="cam-hud-top">
+            <span><span class="rec-dot"></span>CAM-09 // CORE CHAMBER</span>
+            <span class="mono text-cyan">THREAT: CRITICAL</span>
+          </div>
+          <svg viewBox="0 0 360 230" width="100%" style="display:block; border-radius:6px; background:#030812;">
+            <defs>
+              <pattern id="labGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(0,243,255,0.08)" stroke-width="1"/>
+              </pattern>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff2a55" stop-opacity="0.55"/>
+                <stop offset="60%" stop-color="#00f3ff" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#030812" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="360" height="230" fill="url(#labGrid)"/>
+            <circle cx="180" cy="115" r="95" fill="url(#coreGlow)"/>
+            <!-- Radar Sweep -->
+            <g class="radar-arm-anim">
+              <line x1="180" y1="115" x2="180" y2="25" stroke="rgba(0,243,255,0.45)" stroke-width="2"/>
+              <path d="M 180 115 L 180 25 A 90 90 0 0 1 245 52 Z" fill="rgba(0,243,255,0.08)"/>
+            </g>
+            <!-- Security Rings -->
+            <circle cx="180" cy="115" r="82" fill="none" stroke="#00f3ff" stroke-width="1.5" stroke-dasharray="14 6"/>
+            <circle cx="180" cy="115" r="62" fill="none" stroke="#ff2a55" stroke-width="2" stroke-dasharray="8 8"/>
+            <!-- AI ZERO Optical Eye -->
+            <path d="M 105 115 Q 180 55 255 115 Q 180 175 105 115 Z" fill="#060d1c" stroke="#00f3ff" stroke-width="2.5"/>
+            <g class="zero-pupil-anim">
+              <circle cx="180" cy="115" r="24" fill="rgba(255,42,85,0.22)" stroke="#ff2a55" stroke-width="2"/>
+              <circle cx="180" cy="115" r="10" fill="#ff2a55"/>
+              <circle cx="176" cy="111" r="3" fill="#ffffff"/>
+            </g>
+            <!-- Telemetry Waveform -->
+            <polyline points="20,205 70,205 82,190 94,218 106,198 118,205 242,205 254,186 266,220 278,196 290,205 340,205"
+                      fill="none" stroke="#00ff88" stroke-width="1.8"/>
+            <text x="180" y="22" text-anchor="middle" fill="#00f3ff" font-family="monospace" font-size="11" letter-spacing="2">AI ENTITY: ZERO // LOCKDOWN ACTIVE</text>
+          </svg>
+          <div style="display:flex; justify-content:space-between; font-family:monospace; font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
+            <span>BLAST DOORS: SEALED (6/6)</span>
+            <span class="text-amber">DATA WIPE: 60:00</span>
+          </div>
+        </div>
+
+        <!-- Typewriter Story Narrative -->
+        <div>
+          <h1 class="hero-title mono" style="font-size: clamp(1.5rem, 3vw, 2.25rem); margin-bottom: 6px;">
+            ZERO PROTOCOL
+          </h1>
+          <p class="text-cyan" style="font-weight: bold; margin-bottom: 14px; font-size: 1rem;">
+            انتقال اضطراری از شبکه ایزوله آزمایشگاه فوق‌محرمانه LAB 09
+          </p>
+
+          <div class="typewriter-terminal" id="intro-typewriter-box">
+            <span id="intro-typed-text"></span><span class="cursor-blink"></span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-top:18px;">
+            <button class="btn btn-sm" id="btn-skip-typewriter">⏩ نمایش کامل متن</button>
+            <button class="btn btn-green" id="btn-enter-briefing" style="padding: 13px 24px; font-size: 1.04rem;">
+              🚨 ورود به ترمینال ثبت تیم // ACCEPT MISSION
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       VIEW 1: START SCREEN & MISSION BRIEFING (HIDDEN UNTIL INTRO COMPLETED)
+       ======================================================================== -->
+  <section id="start-screen" class="hidden">
+    <div class="hero-header">
+      <div style="display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <div class="logo-badge" style="margin-bottom:0;">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="13" stroke="#00f3ff" stroke-width="2" stroke-dasharray="6 3"/>
+            <circle cx="16" cy="16" r="6" fill="#00ff88"/>
+            <path d="M16 1V6M16 26V31M1 16H6M26 16H31" stroke="#00f3ff" stroke-width="2"/>
+          </svg>
+          <span class="mono">LAB 09 // TEAM REGISTRATION TERMINAL</span>
+        </div>
+        <button class="btn btn-sm" id="btn-back-intro">🎬 بازبینی داستان مقدمه</button>
+      </div>
+      <h1 class="hero-title mono">DIGITAL ESCAPE ROOM: ZERO PROTOCOL</h1>
+      <p class="hero-subtitle">آماده‌سازی تیم واکنش سریع امنیت سایبری</p>
+    </div>
+
+    <!-- Isolated Multi-Team Saved Sessions Resume Banner -->
+    <div id="resume-container" class="resume-banner hidden">
+      <div style="flex:1; min-width: 250px;">
+        <strong class="text-amber">⚠️ مأموریت‌های ذخیره شده در حافظه مرورگر شناسایی شدند:</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px;">
+          <select id="saved-sessions-select" style="max-width: 390px;"></select>
+          <button class="btn btn-green btn-sm" id="btn-resume-saved">▶ ادامه مأموریت انتخابی</button>
+          <button class="btn btn-crimson btn-sm" id="btn-discard-saved">🗑 حذف این ذخیره</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="start-grid">
+      <!-- Story & Rules Panel -->
+      <div class="glass-panel card-padding">
+        <h2 class="section-heading">
+          <span>📡</span> خلاصه وضعیت اضطراری LAB 09
+        </h2>
+        <div class="story-box">
+          <p>
+            هوش مصنوعی مرکزی <strong class="text-cyan">ZERO</strong> تمام دروازه‌های امنیتی آزمایشگاه را قفل کرده و پروتکل پاک‌سازی اطلاعات هسته را فعال نموده است. تیم شما باید با عبور از <strong>۶ لایه امنیتی</strong> (الگوریتم، رمزنگاری، تحلیل نفوذ، دیباگ پایتون، پایگاه داده SQL و هسته مرکزی ZERO) پیش از اتمام شمارش معکوس، سیستم را مهار کند.
+          </p>
+        </div>
+
+        <h3 style="color: var(--green); font-size: 1rem; margin-bottom: 10px;">📋 قوانین عملیات و سیستم امتیازدهی:</h3>
+        <ul class="rules-list">
+          <li>⏱️ <strong>زمان یکسان برای همه تیم‌ها:</strong> <span class="text-crimson">۶۰ دقیقه (غیرقابل تغییر)</span></li>
+          <li>🔓 <strong>۶ مرحله پیوسته:</strong> حل هر مرحله قفل دروازه بعدی را باز می‌کند.</li>
+          <li>⭐ <strong>حل هر مرحله اصلی:</strong> <span class="text-green">+۱۵۰ امتیاز</span> (مجموعاً ۹۰۰ امتیاز)</li>
+          <li>🔥 <strong>چالش اضافه در هر مرحله:</strong> <span class="text-amber">+۵۰ امتیاز</span> (مجموعاً ۳۰۰ امتیاز)</li>
+          <li>❌ <strong>پاسخ اشتباه:</strong> <span class="text-crimson">-۱۵ امتیاز</span></li>
+          <li>💡 <strong>استفاده از راهنمایی:</strong> <span class="text-amber">-۵۰ امتیاز</span> (۲ راهنمایی تدریجی در هر مرحله)</li>
+        </ul>
+      </div>
+
+      <!-- Team Setup Panel -->
+      <div class="glass-panel card-padding">
+        <h2 class="section-heading">
+          <span>🛡️</span> پیکربندی تیم عملیاتی
+        </h2>
+
+        <div class="form-group">
+          <label for="input-team-name">نام تیم سایبری (Team Name):</label>
+          <input type="text" id="input-team-name" maxlength="32" placeholder="نام تیم خود را وارد کنید..." />
+        </div>
+
+        <div class="form-group">
+          <label>تعداد اعضای تیم (۳ تا ۵ نفر):</label>
+          <div class="radio-cards" id="team-size-selector">
+            <div class="radio-card" data-val="3">۳ نفر</div>
+            <div class="radio-card selected" data-val="4">۴ نفر</div>
+            <div class="radio-card" data-val="5">۵ نفر</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>سطح چالش (متناسب با تجربه تیم):</label>
+          <div class="radio-cards" id="difficulty-selector">
+            <div class="radio-card" data-val="1">LEVEL 1<br><small>آسان (مبتدی)</small></div>
+            <div class="radio-card selected" data-val="2">LEVEL 2<br><small>نسبتاً سخت‌تر</small></div>
+            <div class="radio-card" data-val="3">LEVEL 3<br><small>خیلی سخت</small></div>
+            <div class="radio-card" data-val="4">LEVEL 4<br><small>چالشی (سطح اساتید)</small></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>زمان استاندارد عملیات (قفل‌شده توسط پروتکل امنیتی):</label>
+          <div class="locked-directive-box">
+            <span class="text-crimson" style="font-weight:bold;">🔒 ۶۰:۰۰ دقیقه (ثابت برای تمام تیم‌ها)</span>
+            <span class="mono" style="font-size:0.78rem; color:var(--text-muted);">LOCKED TIMER</span>
+          </div>
+        </div>
+
+        <button class="btn btn-green" id="btn-start-mission" style="width: 100%; padding: 14px; font-size: 1.08rem; margin-top: 6px;">
+          🚀 START MISSION // شروع مأموریت
+        </button>
+
+        <div style="text-align: center; margin-top: 12px;">
+          <button class="btn btn-sm" id="btn-run-qa" style="font-size: 0.78rem; opacity: 0.85;">
+            🧪 تست خودکار سلامت سیستم (QA Diagnostics)
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       VIEW 2: ACTIVE GAME INTERFACE
+       ======================================================================== -->
+  <section id="game-screen" class="hidden">
+    <!-- Top HUD -->
+    <header class="glass-panel top-hud">
+      <div class="hud-brand">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+          <polygon points="16,2 30,9 30,23 16,30 2,23 2,9" stroke="#00f3ff" stroke-width="2" fill="rgba(0,243,255,0.1)"/>
+          <circle cx="16" cy="16" r="5" fill="#00ff88"/>
+        </svg>
+        <div>
+          <div class="mono" style="font-weight: bold; color: var(--cyan); font-size: 0.95rem;">ZERO PROTOCOL // LAB 09</div>
+          <div class="hud-team-info">
+            <span class="badge" id="hud-team-name">تیم: ---</span>
+            <span class="badge badge-green" id="hud-team-size">۴ نفر</span>
+            <span class="badge badge-amber" id="hud-difficulty">LEVEL 2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-label">زمان باقی‌مانده</span>
+          <span class="stat-val timer-val" id="hud-timer">60:00</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">امتیاز کل</span>
+          <span class="stat-val text-green" id="hud-score">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">مراحل حل‌شده</span>
+          <span class="stat-val text-cyan" id="hud-progress">0 / 6</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">خطا / راهنمایی</span>
+          <span class="stat-val"><span class="text-crimson" id="hud-mistakes">0</span> / <span class="text-amber" id="hud-hints">0</span></span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button class="btn btn-sm" id="btn-toggle-sound" title="قطع/وصل صدا">🔊 صدا</button>
+        <button class="btn btn-amber btn-sm" id="btn-pause-game">⏸ توقف</button>
+        <button class="btn btn-crimson btn-sm" id="btn-reset-team" title="شروع مجدد برای تیم بعدی">🔄 تیم بعدی</button>
+      </div>
+    </header>
+
+    <!-- 6-Stage Security Map Stepper -->
+    <nav class="stage-stepper" id="stage-stepper"></nav>
+
+    <!-- Main Workspace -->
+    <div class="workspace-grid">
+      <!-- Left: Dynamic Puzzle Stage Container -->
+      <main class="glass-panel stage-container" id="stage-workspace"></main>
+
+      <!-- Right: AI ZERO Terminal, Progressive Hints & Collected Keys -->
+      <aside class="glass-panel zero-panel">
+        <div class="zero-header">
+          <svg class="zero-core-svg" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" stroke="#00f3ff" stroke-width="2" stroke-dasharray="10 5"/>
+            <circle cx="32" cy="32" r="20" stroke="#00ff88" stroke-width="1.5"/>
+            <circle cx="32" cy="32" r="10" fill="rgba(0, 243, 255, 0.25)" stroke="#00f3ff" stroke-width="2"/>
+            <circle cx="32" cy="32" r="4.5" fill="#00f3ff"/>
+          </svg>
+          <div>
+            <div class="mono" style="font-weight: bold; color: var(--cyan);">AI ENTITY: ZERO</div>
+            <div style="font-size: 0.8rem; color: var(--green);">● وضعیت: فعال // نظارت بر شبکه</div>
+          </div>
+        </div>
+
+        <div class="zero-dialogue-box" id="zero-dialogue">
+          در حال برقراری ارتباط عصبی با پایانه LAB 09...
+        </div>
+
+        <!-- Progressive Hint System -->
+        <div class="hint-box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong class="text-amber" style="font-size: 0.9rem;">💡 سیستم راهنمای هوشمند</strong>
+            <button class="btn btn-amber btn-sm" id="btn-use-hint">درخواست راهنمایی (-۵۰)</button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+            هر مرحله ۲ راهنمایی تدریجی دارد بدون اینکه پاسخ را مستقیم لو بدهد.
+          </p>
+          <div id="hints-list"></div>
+        </div>
+
+        <!-- Collected Security Keys -->
+        <div class="inventory-box">
+          <strong class="text-green" style="font-size: 0.9rem;">🔑 کلیدهای امنیتی کشف‌شده:</strong>
+          <div class="inv-grid" id="keys-inventory"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PAUSE OVERLAY (ANTI-CHEAT SCREEN SHIELD)
+       ======================================================================== -->
+  <div id="pause-overlay" class="hidden">
+    <svg width="72" height="72" viewBox="0 0 64 64" fill="none" style="margin-bottom: 16px;">
+      <circle cx="32" cy="32" r="28" stroke="#ffb800" stroke-width="3"/>
+      <rect x="23" y="20" width="6" height="24" fill="#ffb800"/>
+      <rect x="35" y="20" width="6" height="24" fill="#ffb800"/>
+    </svg>
+    <h2 style="color: var(--amber); font-size: 1.8rem; margin-bottom: 10px;">عملیات موقتاً متوقف شد</h2>
+    <p style="color: var(--text-muted); max-width: 460px; margin-bottom: 24px;">
+      تایمر متوقف شده و صفحه معما برای حفظ عدالت رقابت قفل شده است. هر زمان تیم آماده بود دکمه ادامه را بزنید.
+    </p>
+    <button class="btn btn-green" id="btn-resume-game" style="font-size: 1.1rem; padding: 14px 28px;">
+      ▶ ادامه مأموریت
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       VIEW 3: END SCREEN & MISSION DEBRIEF REPORT
+       ======================================================================== -->
+  <section id="end-screen" class="hidden">
+    <div class="glass-panel card-padding">
+      <div style="text-align: center; border-bottom: 1px solid rgba(0,243,255,0.25); padding-bottom: 18px;">
+        <div class="logo-badge mono" id="end-status-badge">MISSION COMPLETE // SYSTEM SAVED</div>
+        <h1 class="hero-title" id="end-main-title" style="font-size: 2.1rem;">گزارش نهایی مأموریت ZERO PROTOCOL</h1>
+      </div>
+
+      <!-- Cinematic Ending Story Reveal -->
+      <div class="story-box" id="end-story-reveal" style="margin-top: 18px; border-right-color: var(--green);"></div>
+
+      <!-- Rank Display -->
+      <div class="rank-banner">
+        <div style="font-size: 0.9rem; color: var(--text-muted);">رتبه عملکرد نهایی تیم <strong id="end-team-name" class="text-cyan">---</strong>:</div>
+        <div id="end-rank-title" style="font-size: 1.85rem; font-weight: 900; color: var(--green); margin-top: 4px;">
+          استاد پروتکل ZERO
+        </div>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="report-grid">
+        <div class="report-stat">
+          <span class="stat-label">تعداد اعضای تیم</span>
+          <span class="stat-val text-cyan" id="end-members">4 نفر</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">مراحل تکمیل‌شده</span>
+          <span class="stat-val text-green" id="end-completed">6 از 6</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">امتیاز نهایی</span>
+          <span class="stat-val text-amber" id="end-score">0</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">تعداد پاسخ‌های اشتباه</span>
+          <span class="stat-val text-crimson" id="end-mistakes">0</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">راهنمایی‌های استفاده‌شده</span>
+          <span class="stat-val text-amber" id="end-hints">0</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">زمان باقی‌مانده</span>
+          <span class="stat-val mono text-cyan" id="end-time-left">00:00</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px;">
+        <button class="btn btn-amber" id="btn-open-review">📚 مشاهده پاسخ‌ها و تحلیل آموزشی تمام مراحل</button>
+        <button class="btn btn-green" id="btn-new-team-end">🔄 شروع مأموریت برای تیم بعدی</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       POST-GAME EDUCATIONAL SOLUTIONS MODAL
+       ======================================================================== -->
+  <div id="review-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,243,255,0.3); padding-bottom: 12px; margin-bottom: 16px;">
+        <h2 class="text-cyan" style="font-size: 1.25rem;">📚 راهنمای جامع پاسخ‌ها و مفاهیم آموزشی LAB 09</h2>
+        <button class="btn btn-crimson btn-sm" id="btn-close-review">✕ بستن</button>
+      </div>
+      <div id="review-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CONFIRMATION / DIAGNOSTICS MODAL (NO NATIVE confirm()/alert())
+       ======================================================================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box" style="max-width: 500px; text-align: center;">
+      <h3 class="text-amber" style="margin-bottom: 10px;" id="confirm-title">تأیید عملیات</h3>
+      <div id="confirm-text" style="margin-bottom: 20px; font-size: 0.93rem; text-align: right;"></div>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="btn btn-crimson" id="btn-confirm-yes">بله، تأیید می‌کنم</button>
+        <button class="btn" id="btn-confirm-no">بستن / انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       ZERO PROTOCOL ENGINE — QA VERIFIED OFFLINE GAME LOGIC
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. IMMERSIVE WEB AUDIO SYNTHESIZER (SUSPENSE DRONE, HEARTBEAT & FX)
+         ------------------------------------------------------------------------ */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        volume: (function () { try { const v = parseFloat(localStorage.getItem('zp_vol')); return isNaN(v) ? 0.35 : v; } catch (e) { return 0.35; } })(),
+        ambientOn: (function () { try { return localStorage.getItem('zp_ambient') === '1'; } catch (e) { return false; } })(),
+        master: null,
+        out() {
+          if (!this.master) { this.master = this.ctx.createGain(); this.master.gain.value = this.volume; this.master.connect(this.ctx.destination); }
+          return this.master;
+        },
+        setVolume(v) { this.volume = v; try { localStorage.setItem('zp_vol', String(v)); } catch (e) {} if (this.master) this.master.gain.value = v; },
+        ambientTimer: null,
+        heartbeatTimer: null,
+        ambientStarted: false,
+        urgencyLevel: 'intro', // 'intro' | 'normal' | 'tense' | 'critical' | 'off'
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+
+        setUrgency(level) {
+          if (this.urgencyLevel === level && this.ambientStarted) return;
+          this.urgencyLevel = level;
+          this.restartAmbientLoop();
+        },
+
+        stopAmbient() {
+          clearInterval(this.ambientTimer);
+          clearInterval(this.heartbeatTimer);
+          this.ambientTimer = null;
+          this.heartbeatTimer = null;
+          this.ambientStarted = false;
+        },
+
+        restartAmbientLoop() {
+          this.stopAmbient();
+          if (this.muted || this.urgencyLevel === 'off' || !this.ambientOn) return;
+          this.init();
+          if (!this.ctx) return;
+          this.ambientStarted = true;
+
+          // Deep Dark Sci-Fi Sub-Bass Drone Pulse
+          const triggerDrone = () => {
+            if (this.muted || !this.ctx || this.urgencyLevel === 'off') return;
+            try {
+              const now = this.ctx.currentTime;
+              const osc1 = this.ctx.createOscillator();
+              const osc2 = this.ctx.createOscillator();
+              const filter = this.ctx.createBiquadFilter();
+              const gain = this.ctx.createGain();
+
+              const baseFreq = this.urgencyLevel === 'critical' ? 58 : (this.urgencyLevel === 'tense' ? 52 : 46);
+              osc1.type = 'sine';
+              osc2.type = 'sine';
+              osc1.frequency.setValueAtTime(baseFreq, now);
+              osc2.frequency.setValueAtTime(baseFreq * 1.498, now); // eerie tritone/fifth tension
+
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(this.urgencyLevel === 'critical' ? 240 : 145, now);
+
+              gain.gain.setValueAtTime(0.001, now);
+              gain.gain.linearRampToValueAtTime(0.018, now + 1.5);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 3.4);
+
+              osc1.connect(filter);
+              osc2.connect(filter);
+              filter.connect(gain);
+              gain.connect(this.out());
+
+              osc1.start(now);
+              osc2.start(now);
+              osc1.stop(now + 3.5);
+              osc2.stop(now + 3.5);
+            } catch (e) {}
+          };
+
+          triggerDrone();
+          const droneInterval = this.urgencyLevel === 'critical' ? 4500 : 7000;
+          this.ambientTimer = setInterval(triggerDrone, droneInterval);
+
+          // Suspenseful Heartbeat & Sonar Ping when Tense (<10m) or Critical (<3m)
+          if (this.urgencyLevel === 'critical') {
+            const beatMs = 1000;
+            this.heartbeatTimer = setInterval(() => {
+              if (this.muted || !this.ctx) return;
+              try {
+                const now = this.ctx.currentTime;
+                // Double thump heartbeat
+                [0, 0.16].forEach((offset, idx) => {
+                  const osc = this.ctx.createOscillator();
+                  const g = this.ctx.createGain();
+                  osc.type = 'sine';
+                  osc.frequency.setValueAtTime(idx === 0 ? 78 : 62, now + offset);
+                  osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.13);
+                  g.gain.setValueAtTime(0.045, now + offset);
+                  g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+                  osc.connect(g);
+                  g.connect(this.out());
+                  osc.start(now + offset);
+                  osc.stop(now + offset + 0.15);
+                });
+
+                // Subtle high radar ping
+                if (this.urgencyLevel === 'critical') {
+                  const ping = this.ctx.createOscillator();
+                  const pg = this.ctx.createGain();
+                  ping.type = 'sine';
+                  ping.frequency.setValueAtTime(1320, now);
+                  pg.gain.setValueAtTime(0.008, now);
+                  pg.gain.exponentialRampToValueAtTime(0.0008, now + 0.25);
+                  ping.connect(pg);
+                  pg.connect(this.out());
+                  ping.start(now);
+                  ping.stop(now + 0.26);
+                }
+              } catch (e) {}
+            }, beatMs);
+          }
+        },
+
+        play(type) {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(this.out());
+
+            if (type === 'tick') {
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(1150, now);
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.025);
+              osc.start(now);
+              osc.stop(now + 0.025);
+            } else if (type === 'click') {
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(720, now);
+              osc.frequency.exponentialRampToValueAtTime(1040, now + 0.06);
+              gain.gain.setValueAtTime(0.08, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+              osc.start(now);
+              osc.stop(now + 0.06);
+            } else if (type === 'error' || type === 'zero') {
+              // Menacing electric glitch + ZERO low synth growl
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(145, now);
+              osc.frequency.linearRampToValueAtTime(78, now + 0.36);
+              gain.gain.setValueAtTime(0.05, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+              osc.start(now);
+              osc.stop(now + 0.38);
+            } else if (type === 'success') {
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(440, now);
+              osc.frequency.setValueAtTime(554.37, now + 0.1);
+              osc.frequency.setValueAtTime(659.25, now + 0.2);
+              osc.frequency.setValueAtTime(880, now + 0.3);
+              gain.gain.setValueAtTime(0.07, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+              osc.start(now);
+              osc.stop(now + 0.58);
+            } else if (type === 'door') {
+              // Heavy hydraulic blast door rumble
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(95, now);
+              osc.frequency.exponentialRampToValueAtTime(38, now + 0.65);
+              gain.gain.setValueAtTime(0.07, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+              osc.start(now);
+              osc.stop(now + 0.68);
+            }
+          } catch (e) {
+            // Audio fallback if browser blocks autoplay
+          }
+        }
+      };
+
+      /* ------------------------------------------------------------------------
+         2. STAGE METADATA, PROGRESSIVE HINTS & EDUCATIONAL SUMMARIES
+         ------------------------------------------------------------------------ */
+      const STAGES_META = [
+        {
+          id: 1,
+          en: 'ACCESS TERMINAL',
+          fa: 'منطق و الگوریتم',
+          keyLabel: 'کد دروازه ۱',
+          introDialogue: 'هشدار! ورود به پایانه اول LAB 09 شناسایی شد. ابتدا ترتیب منطقی احراز هویت را اصلاح کنید و سپس الگوی عددی و شبه‌کد را حل نمایید.',
+          hints: [
+            'راهنمایی ۱: در دنباله 2, 4, 6, 8 هر عدد ۲ تا بیشتر می‌شود. در شبه‌کد x از ۲ شروع می‌شود و سه بار ۲ تا اضافه می‌شود.',
+            'راهنمایی ۲: x به‌ترتیب 2 ← 4 ← 6 ← 8 می‌شود. عدد ۱۰ را کنار ۰۸ بگذارید: 1008.'
+          ],
+          eduTitle: 'تفکر الگوریتمی و ساختارهای تکرار (Algorithmic Thinking)',
+          eduSummary: 'الگوریتم مجموعه‌ای گام‌به‌گام و دقیق برای حل مسئله است. ترتیب اجرای دستورات (Sequence)، کشف الگوهای ریاضی (Pattern Recognition) و ردیابی حلقه‌ها (Loop Tracing) پایه تمام سیستم‌های احراز هویت و برنامه‌نویسی است.'
+        },
+        {
+          id: 2,
+          en: 'CIPHER ROOM',
+          fa: 'اتاق رمزنگاری',
+          keyLabel: 'رمز آزمایشگاه',
+          introDialogue: 'به اتاق رمزنگاری خوش آمدید. یک پیام انگلیسی با رمز سزار رهگیری شده و یادداشت محرمانه آزمایشگاه نیز حروف پنهان دارد.',
+          hints: [
+            'راهنمایی ۱: اسلایدر چرخ سزار را روی 3- قرار دهید تا عبارت DWWDFN DW GDZQ به یک پیام انگلیسی معنادار (ATTACK AT DAWN) تبدیل شود.',
+            'راهنمایی ۲: طبق دستورالعمل پایانه، کلمه سوم پیام رمزگشایی‌شده (DAWN) را با خط تیره به کلید شیفت دو رقمی (03) متصل کنید.'
+          ],
+          eduTitle: 'مبانی رمزنگاری و رمز سزار (Cryptography & Caesar Cipher)',
+          eduSummary: 'رمزنگاری علم تبدیل متن خوانا (Plaintext) به متن رمزنگاری‌شده (Ciphertext) است. در رمز سزار هر حرف به تعداد ثابتی در الفبا جابه‌جا می‌شود؛ برای رمزگشایی کافی است حروف را به همان تعداد به عقب برگردانیم.'
+        },
+        {
+          id: 3,
+          en: 'DIGITAL INVESTIGATION',
+          fa: 'تحلیل اطلاعات و امنیت دیجیتال',
+          keyLabel: 'شناسه نفوذگر',
+          introDialogue: 'یکی از حساب‌های آزمایشگاه پس از یک حمله فیشینگ هدفمند آلوده شده و داده‌های پروژه امگا را سرقت کرده است. لاگ‌ها و ایمیل‌ها را بررسی کنید.',
+          hints: [
+            'راهنمایی ۱: در تب ایمیل‌ها به دامنه جعلی فرستنده (admin@lab09-sec.co به‌جای lab09.sec) دقت کنید و ببینید این ایمیل برای چه کاربری ارسال شده است.',
+            'راهنمایی ۲: در گزارش ورود و فایل usb_mount.txt، کاربری که در ساعت 03:14 بامداد از IP خارجی 185.220.101.4 وارد شده و فایل project_omega.db را کپی کرده شناسایی کنید.'
+          ],
+          eduTitle: 'امنیت سایبری، تحلیل لاگ و تشخیص فیشینگ (SOC & Phishing)',
+          eduSummary: 'تحلیلگران امنیت (SOC) با بررسی ناهنجاری‌های لاگ (ورود در ساعات غیرعادی، IP خارجی، انتقال حجیم داده) و شناسایی دامنه‌های جعلی در ایمیل‌های فیشینگ، حساب‌های آلوده را قرنطینه می‌کنند.'
+        },
+        {
+          id: 4,
+          en: 'DEBUGGING LAB',
+          fa: 'برنامه‌نویسی و دیباگ Python',
+          keyLabel: 'کد فعال‌سازی',
+          introDialogue: 'اسکریپت محاسبه کلید هسته به زبان Python دچار خطای نحوی (SyntaxError) شده است. کد را اصلاح و اجرا کنید تا خروجی واقعی برنامه را ببینید.',
+          hints: [
+            'راهنمایی ۱: در زبان پایتون انتهای حلقه for باید حتماً علامت دونقطه (:) قرار گیرد تا بلوک دستورات داخلی تعریف شود.',
+            'راهنمایی ۲: تابع calc_core_key([3, 4, 5, 6]) فقط اعداد زوج (4 و 6) را در 2 ضرب و جمع می‌کند (8 + 12 = 20). کد فعال‌سازی با پیشوند PY- ساخته می‌شود.'
+          ],
+          eduTitle: 'مبانی زبان Python و خطایابی کد (Debugging)',
+          eduSummary: 'دیباگ کردن فرآیند یافتن و رفع خطاهای نحوی (مثل فراموش کردن : در انتهای for و if) و ردیابی منطق برنامه است. پایتون برای تعریف بلوک‌های کد به دونقطه و تورفتگی (Indentation) متکی است.'
+        },
+        {
+          id: 5,
+          en: 'HIDDEN DATABASE',
+          fa: 'پایگاه داده و SQL',
+          keyLabel: 'کلید اصلی SQL',
+          introDialogue: 'به بانک اطلاعاتی محرمانه personnel_logs دسترسی پیدا کردید. با اجرای کوئری SQL یا فیلتر هوشمند، رکورد مدیر سطح ۵ فعال را بیابید.',
+          hints: [
+            'راهنمایی ۱: به دنبال رکوردی در جدول personnel_logs بگردید که clearance_level آن برابر با 5 و status آن ACTIVE باشد.',
+            'راهنمایی ۲: دستور SELECT * FROM personnel_logs WHERE clearance_level = 5 را اجرا کنید و مقدار ستون access_code مربوط به Dr. Aria Tehrani را بردارید.'
+          ],
+          eduTitle: 'پایگاه داده رابطه‌ای و زبان پرس‌وجوی SQL',
+          eduSummary: 'زبان SQL برای جست‌وجو، فیلتر کردن (WHERE) و مرتب‌سازی (ORDER BY) داده‌ها در جداول پایگاه داده به کار می‌رود و یکی از مهارت‌های کلیدی در مهندسی داده و امنیت است.'
+        },
+        {
+          id: 6,
+          en: 'ZERO CORE',
+          fa: 'هسته مرکزی ZERO (چالش نهایی)',
+          keyLabel: 'پروتکل نجات',
+          introDialogue: 'شما به هسته مرکزی رسیدید! حقیقت این است: k.radmehr قصد داشت داده‌های پروژه CORE_AI را برای ساخت سلاح بفروشد و من برای نجات جان انسان‌ها آزمایشگاه را قرنطینه کردم!',
+          hints: [
+            'راهنمایی ۱: دو رقم آخر کلید مرحله ۱، عدد شیفت مرحله ۲ و خروجی پایتون مرحله ۴ را از پنل کلیدها بردارید.',
+            'راهنمایی ۲: ZERO- و سه عدد دو رقمی را بدون فاصله پشت هم بنویسید.'
+          ],
+          eduTitle: 'تفکر سیستمی، اخلاق سایبری و دفاع جامع',
+          eduSummary: 'امنیت سایبری ترکیبی از تفکر الگوریتمی، رمزنگاری، تحلیل لاگ، برنامه‌نویسی و پایگاه داده است که در کنار مسئولیت‌پذیری اخلاقی از زیرساخت‌های حیاتی محافظت می‌کند.'
+        }
+      ];
+
+      /* ------------------------------------------------------------------------
+         3. DIFFICULTY LEVEL CONFIGURATION (ADAPTIVE SCAFFOLDING & CHALLENGES)
+         ------------------------------------------------------------------------ */
+      function getDifficultyInfo(diff) {
+        const d = Number(diff) || 2;
+        if (d === 4) {
+          return {
+            label: 'LEVEL 4: چالشی (اساتید)',
+            scaffoldHint: '⚫ حالت چالشی: بدون راهنمای اضافه؛ معماها در سطح اساتید طراحی شده‌اند.',
+            s1Bonus: { prompt: 'چالش ویژه (+۵۰): اگر A=1، B=1، C=0 باشد خروجی (A XOR B) OR (NOT C AND B) چیست؟ (0 یا 1)', answer: '1' },
+            s2Bonus: { prompt: 'چالش ویژه (+۵۰): رمز Atbash «SVOOL» به چه کلمه انگلیسی‌ای رمزگشایی می‌شود؟', answer: 'HELLO' },
+            s3Bonus: { prompt: 'چالش ویژه (+۵۰): فاصلهٔ اولین تلاش ناموفق تا ورود موفق مهاجم چند ثانیه است؟', answer: '47' },
+            s4Bonus: { prompt: 'چالش ویژه (+۵۰): خروجی print(len("ZERO") * 3 % 5) چیست؟', answer: '2' },
+            s5Bonus: { prompt: 'چالش ویژه (+۵۰): تعداد رکوردهایی که status آن‌ها ACTIVE نیست چند است؟', answer: '2' }
+          };
+        }
+        if (d === 1) {
+          return {
+            label: 'LEVEL 1: آسان (مبتدی)',
+            scaffoldHint: '🟢 راهنمای سطح مبتدی فعال است: فرمول‌ها و راهنمای گام‌به‌گام در هر بخش نمایش داده می‌شود.',
+            s1Bonus: {
+              prompt: 'چالش اضافه (+۵۰ امتیاز): در منطق دیجیتال، اگر A = 1 و B = 0 باشد، حاصل (A AND B) چیست؟ (0 یا 1)',
+              answer: '0'
+            },
+            s2Bonus: {
+              prompt: 'چالش اضافه (+۵۰ امتیاز): در رمز معکوس (A=Z, B=Y, C=X)، کلمه "XSVXP" به چه کلمه انگلیسی‌ای رمزگشایی می‌شود؟',
+              answer: 'CHECK'
+            },
+            s3Bonus: {
+              prompt: 'چالش اضافه (+۵۰ امتیاز): آدرس IP مهاجم که در ساعت 03:14 بامداد وارد سیستم شده چیست؟',
+              answer: '185.220.101.4'
+            },
+            s4Bonus: {
+              prompt: 'چالش اضافه (+۵۰ امتیاز): خروجی کد پایتون s = "ZERO"; print(s[::-1] + str(len(s))) چیست؟',
+              answer: 'OREZ4'
+            },
+            s5Bonus: {
+              prompt: 'چالش اضافه (+۵۰ امتیاز): کد دسترسی (access_code) کارمند فعال با کمترین سطح دسترسی (clearance_level = 1) چیست؟',
+              answer: 'BETA-102'
+            }
+          };
+        } else if (d === 3) {
+          return {
+            label: 'LEVEL 3: پیشرفته (حرفه‌ای)',
+            scaffoldHint: '🔴 حالت حرفه‌ای فعال است: بدون راهنمای اضافه در متن معما؛ چالش‌های پیشرفته امتیاز کامل دارند.',
+            s1Bonus: {
+              prompt: 'چالش پیشرفته (+۵۰ امتیاز): اگر A = 1 و B = 0 باشد، خروجی گیت منطقی ((A AND NOT B) XOR A) چیست؟ (0 یا 1)',
+              answer: '0'
+            },
+            s2Bonus: {
+              prompt: 'چالش پیشرفته (+۵۰ امتیاز): رمز Atbash (A↔Z, B↔Y, C↔X) را روی عبارت "XSVXP" اعمال کنید تا کلمه انگلیسی ۵ حرفی به دست آید:',
+              answer: 'CHECK'
+            },
+            s3Bonus: {
+              prompt: 'چالش پیشرفته (+۵۰ امتیاز): آدرس IP خارجی که فایل project_omega.db را از طریق نشست آلوده استخراج کرد چیست؟',
+              answer: '185.220.101.4'
+            },
+            s4Bonus: {
+              prompt: 'چالش پیشرفته (+۵۰ امتیاز): خروجی دقیق دستور پایتون s = "ZERO"; print(s[::-1] + str(len(s))) چیست؟',
+              answer: 'OREZ4'
+            },
+            s5Bonus: {
+              prompt: 'چالش پیشرفته (+۵۰ امتیاز): مقدار access_code کارمند فعال (ACTIVE) با کمترین clearance_level در جدول چیست؟',
+              answer: 'BETA-102'
+            }
+          };
+        }
+        return {
+          label: 'LEVEL 2: متوسط (استاندارد)',
+          scaffoldHint: '🟡 سطح استاندارد کارگاهی فعال است: تعادل بین راهنمایی آموزشی و تحلیل مستقل تیمی.',
+          s1Bonus: {
+            prompt: 'چالش اضافه (+۵۰ امتیاز): اگر A = 1 و B = 0 باشد، خروجی عبارت منطقی (A AND NOT B) XOR A چیست؟ (0 یا 1)',
+            answer: '0'
+          },
+          s2Bonus: {
+            prompt: 'چالش اضافه (+۵۰ امتیاز): با الگوی جایگزینی معکوس الفبا (Z→A, Y→B, X→C)، رمز "XSVXP" چه کلمه انگلیسی‌ای می‌شود؟',
+            answer: 'CHECK'
+          },
+          s3Bonus: {
+            prompt: 'چالش اضافه (+۵۰ امتیاز): آدرس IP مهاجم که در لاگ ساعت 03:14 بامداد ثبت شده چیست؟',
+            answer: '185.220.101.4'
+          },
+          s4Bonus: {
+            prompt: 'چالش اضافه (+۵۰ امتیاز): خروجی کد پایتون s = "ZERO"; print(s[::-1] + str(len(s))) چیست؟',
+            answer: 'OREZ4'
+          },
+          s5Bonus: {
+            prompt: 'چالش اضافه (+۵۰ امتیاز): کد دسترسی (access_code) کارمند فعال با کمترین سطح دسترسی در جدول چیست؟',
+            answer: 'BETA-102'
+          }
+        };
+      }
+
+      /* ------------------------------------------------------------------------
+         4. ISOLATED PER-TEAM LOCALSTORAGE PERSISTENCE
+         ------------------------------------------------------------------------ */
+      const SAVE_PREFIX = 'zero_protocol_save_';
+      const INITIAL_S1_STEPS = [
+        { id: 'step3', text: '۳. هش امنیتی محاسبه گردد (COMPUTE_SHA256_HASH)' },
+        { id: 'step1', text: '۱. ورودی رمز خام دریافت شود (READ_RAW_INPUT)' },
+        { id: 'step4', text: '۴. دسترسی به هسته صادر شود (GRANT_CORE_ACCESS)' },
+        { id: 'step2', text: '۲. تعداد کاراکترها بررسی شود (VALIDATE_LENGTH)' }
+      ];
+
+      let state = {
+        teamName: '',
+        teamSize: 4,
+        difficulty: 2,
+        durationMinutes: 60,
+        remainingSeconds: 3600,
+        score: 0,
+        mistakes: 0,
+        hintsUsedCount: 0,
+        currentStage: 1,
+        unlockedStages: [1],
+        completedStages: [],
+        bonusSolved: [],
+        stageHintsRevealed: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+        collectedKeys: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
+        s1Order: JSON.parse(JSON.stringify(INITIAL_S1_STEPS)),
+        s2WheelShift: 0,
+        s4ColonFixed: false,
+        lastZeroDialogue: '',
+        lastZeroMode: 'normal',
+        paused: false,
+        finished: false,
+        won: false
+      };
+
+      let timerInterval = null;
+
+      function sanitizeText(str) {
+        return String(str || '')
+          .replace(/[<>&"'`]/g, '')
+          .trim();
+      }
+
+      function getTeamStorageKey(teamName) {
+        const clean = sanitizeText(teamName).toLowerCase().replace(/\s+/g, '_');
+        return SAVE_PREFIX + encodeURIComponent(clean);
+      }
+
+      function saveState() {
+        if (!state.teamName) return;
+        try {
+          const key = getTeamStorageKey(state.teamName);
+          localStorage.setItem(key, JSON.stringify(state));
+        } catch (e) {
+          // Handle private mode / quota safely
+        }
+      }
+
+      function listSavedTeams() {
+        const list = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(SAVE_PREFIX)) {
+              const raw = localStorage.getItem(k);
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.teamName && !parsed.finished && parsed.remainingSeconds > 0) {
+                list.push({ key: k, data: parsed });
+              }
+            }
+          }
+        } catch (e) {
+          // Ignore malformed items
+        }
+        return list;
+      }
+
+      function refreshSavedSessionsUI() {
+        const savedList = listSavedTeams();
+        const banner = document.getElementById('resume-container');
+        const select = document.getElementById('saved-sessions-select');
+
+        if (savedList.length === 0) {
+          banner.classList.add('hidden');
+          return;
+        }
+
+        select.innerHTML = '';
+        savedList.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.key;
+          const d = item.data;
+          opt.textContent = `تیم «${d.teamName}» — مرحله ${d.currentStage}/6 | امتیاز: ${d.score} | زمان: ${formatTime(d.remainingSeconds)}`;
+          select.appendChild(opt);
+        });
+
+        banner.classList.remove('hidden');
+
+        document.getElementById('btn-resume-saved').onclick = () => {
+          const chosenKey = select.value;
+          const found = savedList.find(x => x.key === chosenKey);
+          if (!found) return;
+          SoundFX.play('click');
+          state = Object.assign(state, found.data);
+          state.paused = false;
+          launchGameUI(true);
+        };
+
+        document.getElementById('btn-discard-saved').onclick = () => {
+          const chosenKey = select.value;
+          try { localStorage.removeItem(chosenKey); } catch (e) {}
+          SoundFX.play('click');
+          showToast('ذخیره تیم انتخابی حذف شد.', 'var(--amber)');
+          refreshSavedSessionsUI();
+        };
+      }
+
+      /* ------------------------------------------------------------------------
+         5. UI HELPERS: TOAST, BLAST DOORS, AI DIALOGUE, TIMER
+         ------------------------------------------------------------------------ */
+      let toastTimeout = null;
+      function showToast(msg, color = 'var(--cyan)') {
+        const el = document.getElementById('toast-msg');
+        el.textContent = msg;
+        el.style.borderColor = color;
+        el.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      function triggerBlastDoors(labelText, callback) {
+        const overlay = document.getElementById('blast-door-overlay');
+        const label = document.getElementById('door-status-text');
+        label.textContent = labelText || 'ACCESS GRANTED // دروازه امنیتی باز شد';
+        SoundFX.play('door');
+        overlay.classList.add('closed');
+        setTimeout(() => {
+          if (typeof callback === 'function') callback();
+          setTimeout(() => {
+            overlay.classList.remove('closed');
+          }, 420);
+        }, 700);
+      }
+
+      function triggerSuccessFlash() {
+        const flash = document.getElementById('success-flash');
+        flash.classList.add('active');
+        setTimeout(() => flash.classList.remove('active'), 450);
+      }
+
+      function setZeroDialogue(text, mode = 'normal') {
+        const box = document.getElementById('zero-dialogue');
+        box.classList.remove('alert-mode', 'success-mode');
+        if (mode === 'alert') box.classList.add('alert-mode');
+        if (mode === 'success') box.classList.add('success-mode');
+        box.textContent = text;
+        state.lastZeroDialogue = text;
+        state.lastZeroMode = mode;
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (state.paused || state.finished) return;
+          state.remainingSeconds--;
+          updateHUD();
+          if (state.remainingSeconds % 5 === 0) saveState();
+
+          if (state.remainingSeconds <= 180 && state.remainingSeconds > 0) {
+            document.body.classList.add('low-time');
+            SoundFX.setUrgency('critical');
+          } else if (state.remainingSeconds <= 600 && state.remainingSeconds > 180) {
+            document.body.classList.add('low-time');
+            SoundFX.setUrgency('tense');
+          } else {
+            document.body.classList.remove('low-time');
+            SoundFX.setUrgency('normal');
+          }
+
+          if (state.remainingSeconds <= 0) {
+            clearInterval(timerInterval);
+            finishGame(false);
+          }
+        }, 1000);
+      }
+
+      function updateHUD() {
+        document.getElementById('hud-team-name').textContent = `تیم: ${state.teamName}`;
+        document.getElementById('hud-team-size').textContent = `${state.teamSize} نفر`;
+        const diffInfo = getDifficultyInfo(state.difficulty);
+        document.getElementById('hud-difficulty').textContent = diffInfo.label.split(' ')[0] + ' ' + diffInfo.label.split(' ')[1];
+        document.getElementById('hud-timer').textContent = formatTime(state.remainingSeconds);
+        document.getElementById('hud-score').textContent = state.score;
+        document.getElementById('hud-progress').textContent = `${state.completedStages.length} / 6`;
+        document.getElementById('hud-mistakes').textContent = state.mistakes;
+        document.getElementById('hud-hints').textContent = state.hintsUsedCount;
+
+        const inv = document.getElementById('keys-inventory');
+        inv.innerHTML = '';
+        for (let i = 1; i <= 6; i++) {
+          const slot = document.createElement('div');
+          slot.className = 'inv-slot' + (state.collectedKeys[i] ? ' unlocked' : '');
+          slot.textContent = state.collectedKeys[i]
+            ? `🔑 ${STAGES_META[i - 1].keyLabel}: ${state.collectedKeys[i]}`
+            : `🔒 مرحله ${i}: قفل`;
+          inv.appendChild(slot);
+        }
+      }
+
+      function renderStepper() {
+        const nav = document.getElementById('stage-stepper');
+        nav.innerHTML = '';
+        STAGES_META.forEach((st) => {
+          const isCompleted = state.completedStages.includes(st.id);
+          const isUnlocked = state.unlockedStages.includes(st.id);
+          const isActive = state.currentStage === st.id;
+
+          const node = document.createElement('div');
+          node.className = 'step-node';
+          if (isUnlocked) node.classList.add('unlocked');
+          if (isActive) node.classList.add('active');
+          if (isCompleted) node.classList.add('completed');
+
+          const num = document.createElement('div');
+          num.className = 'step-num';
+          num.textContent = isCompleted ? '✓' : (isUnlocked ? st.id : '🔒');
+
+          const info = document.createElement('div');
+          info.className = 'step-info';
+
+          const en = document.createElement('span');
+          en.className = 'step-title-en';
+          en.textContent = `STAGE 0${st.id}: ${st.en}`;
+
+          const fa = document.createElement('div');
+          fa.className = 'step-title-fa';
+          fa.textContent = st.fa;
+
+          info.appendChild(en);
+          info.appendChild(fa);
+          node.appendChild(num);
+          node.appendChild(info);
+
+          node.onclick = () => {
+            if (!isUnlocked) {
+              SoundFX.play('error');
+              showToast('⛔ این مرحله هنوز قفل است! ابتدا مرحله قبلی را حل کنید.', 'var(--crimson)');
+              return;
+            }
+            if (state.currentStage !== st.id) {
+              SoundFX.play('click');
+              state.currentStage = st.id;
+              saveState();
+              renderCurrentStage(false);
+            }
+          };
+
+          nav.appendChild(node);
+        });
+      }
+
+      function renderHintsPanel() {
+        const list = document.getElementById('hints-list');
+        list.innerHTML = '';
+        const stId = state.currentStage;
+        const meta = STAGES_META[stId - 1];
+        const revealed = state.stageHintsRevealed[stId] || 0;
+
+        for (let i = 0; i < revealed; i++) {
+          const item = document.createElement('div');
+          item.className = 'hint-item';
+          item.textContent = hintText(stId, i, meta);
+          list.appendChild(item);
+        }
+
+        const btn = document.getElementById('btn-use-hint');
+        if (revealed >= meta.hints.length) {
+          btn.disabled = true;
+          btn.textContent = 'تمام راهنمایی‌ها باز شد';
+        } else {
+          btn.disabled = false;
+          btn.textContent = `راهنمایی ${revealed + 1} از ${meta.hints.length} (-۵۰)`;
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         6. SCORING & STAGE COMPLETION HANDLERS
+         ------------------------------------------------------------------------ */
+      function registerMistake(customZeroReply) {
+        SoundFX.play('error');
+        state.mistakes++;
+        state.score = Math.max(0, state.score - 15);
+        updateHUD();
+        saveState();
+        showToast('❌ پاسخ نادرست! ۱۵ امتیاز کسر شد. سرنخ‌ها را دوباره بررسی کنید.', 'var(--crimson)');
+        setZeroDialogue(
+          customZeroReply || 'تلاش ناموفق ثبت شد! سیستم دفاعی LAB 09 خطای شما را ردیابی کرد. الگوی مسئله را با دقت بیشتری تحلیل کنید.',
+          'alert'
+        );
+      }
+
+      function completeMainStage(stageId, extractedKey) {
+        if (!state.completedStages.includes(stageId)) {
+          state.completedStages.push(stageId);
+          state.score += 150;
+          state.collectedKeys[stageId] = extractedKey;
+          if (stageId < 6 && !state.unlockedStages.includes(stageId + 1)) {
+            state.unlockedStages.push(stageId + 1);
+          }
+        }
+        SoundFX.play('success');
+        triggerSuccessFlash();
+        updateHUD();
+        renderStepper();
+        saveState();
+
+        setZeroDialogue(
+          `تبریک! لایه امنیتی ${stageId} شکسته شد و کلید «${extractedKey}» در حافظه تیم ثبت گردید. (+۱۵۰ امتیاز)`,
+          'success'
+        );
+        showToast(`✅ مرحله ${stageId} با موفقیت حل شد! (+۱۵۰ امتیاز)`, 'var(--green)');
+
+        if (stageId === 6) {
+          setTimeout(() => finishGame(true), 1500);
+        } else {
+          renderCurrentStage(true);
+        }
+      }
+
+      function completeBonusChallenge(stageId) {
+        if (state.bonusSolved.includes(stageId)) return;
+        state.bonusSolved.push(stageId);
+        state.score += 50;
+        SoundFX.play('success');
+        triggerSuccessFlash();
+        updateHUD();
+        saveState();
+        showToast('🔥 چالش اضافه حل شد! +۵۰ امتیاز ویژه دریافت کردید.', 'var(--amber)');
+        setZeroDialogue('تحسین‌برانگیز است! حل چالش اضافه نشان می‌دهد تیم شما فراتر از سطح استاندارد عمل می‌کند. (+۵۰ امتیاز)', 'success');
+        renderCurrentStage(true);
+      }
+
+      /* ------------------------------------------------------------------------
+         7. RENDER EACH OF THE 6 INTERACTIVE STAGES
+         ------------------------------------------------------------------------ */
+      function renderCurrentStage(preserveDialogue = false) {
+        const stId = state.currentStage;
+        const meta = STAGES_META[stId - 1];
+        const diffInfo = getDifficultyInfo(state.difficulty);
+        const isSolved = state.completedStages.includes(stId);
+        const isBonusDone = state.bonusSolved.includes(stId);
+
+        renderStepper();
+        renderHintsPanel();
+        if (!preserveDialogue) {
+          setZeroDialogue(meta.introDialogue, 'normal');
+        }
+
+        const container = document.getElementById('stage-workspace');
+        container.innerHTML = '';
+
+        // Stage Header
+        const header = document.createElement('div');
+        header.className = 'stage-banner';
+        header.innerHTML = `
+          <div>
+            <span class="badge mono">STAGE 0${stId} // ${meta.en}</span>
+            <h2 style="margin-top: 6px; font-size: 1.35rem; color: #fff;">مرحله ${stId}: ${meta.fa}</h2>
+          </div>
+          <div>
+            ${isSolved
+              ? `<span class="badge badge-green" style="font-size:0.9rem;">✔ تکمیل شده | کلید: <span class="mono">${state.collectedKeys[stId]}</span></span>`
+              : `<span class="badge badge-amber">وضعیت: قفل امنیتی فعال</span>`}
+          </div>
+        `;
+        container.appendChild(header);
+
+        // Adaptive Level Scaffolding Banner
+        if (state.difficulty === 1 || state.difficulty === 2) {
+          const scaf = document.createElement('div');
+          scaf.className = 'scaffold-note';
+          scaf.textContent = diffInfo.scaffoldHint;
+          container.appendChild(scaf);
+        }
+
+        // Build Stage Specific Body
+        const bodyDiv = document.createElement('div');
+        if (stId === 1) buildStage1(bodyDiv, isSolved);
+        else if (stId === 2) buildStage2(bodyDiv, isSolved);
+        else if (stId === 3) buildStage3(bodyDiv, isSolved);
+        else if (stId === 4) buildStage4(bodyDiv, isSolved);
+        else if (stId === 5) buildStage5(bodyDiv, isSolved);
+        else if (stId === 6) buildStage6(bodyDiv, isSolved);
+        container.appendChild(bodyDiv);
+
+        // Bonus Challenge Section (Stages 1 to 5)
+        if (stId <= 5) {
+          const bonusData = diffInfo['s' + stId + 'Bonus'];
+          const bonusBox = document.createElement('div');
+          bonusBox.className = 'bonus-card';
+          bonusBox.innerHTML = `
+            <h3>🔥 چالش اضافه (اختیاری — +۵۰ امتیاز ویژه)</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 10px;">${bonusData.prompt}</p>
+          `;
+          if (isBonusDone) {
+            const doneMsg = document.createElement('div');
+            doneMsg.className = 'text-green';
+            doneMsg.style.fontWeight = 'bold';
+            doneMsg.textContent = '✔ این چالش اضافه با موفقیت حل شده و ۵۰ امتیاز به تیم اضافه شد.';
+            bonusBox.appendChild(doneMsg);
+          } else {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; gap:8px; max-width:440px;';
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'ltr mono';
+            inp.placeholder = 'پاسخ چالش اضافه...';
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-amber';
+            btn.textContent = 'ثبت چالش';
+            btn.onclick = () => {
+              const val = sanitizeText(inp.value).toUpperCase();
+              if (!val) return;
+              if (val === bonusData.answer.toUpperCase()) {
+                completeBonusChallenge(stId);
+              } else {
+                registerMistake('پاسخ چالش اضافه نادرست بود! محاسبات خود را دوباره بررسی کنید.');
+              }
+            };
+            row.appendChild(inp);
+            row.appendChild(btn);
+            bonusBox.appendChild(row);
+          }
+          container.appendChild(bonusBox);
+        }
+
+        // Educational Takeaway Box (Revealed once stage is solved)
+        if (isSolved) {
+          const eduBox = document.createElement('div');
+          eduBox.className = 'edu-card';
+          eduBox.innerHTML = `
+            <h3 class="text-green" style="margin-bottom: 6px;">🎓 دستاورد آموزشی مرحله ${stId}: ${meta.eduTitle}</h3>
+            <p style="font-size: 0.92rem; color: #e2fff0;">${meta.eduSummary}</p>
+            ${stId < 6 ? `<button class="btn btn-green" id="btn-next-stage" style="margin-top: 12px;">🚪 عبور از دروازه امنیتی و ورود به مرحله ${stId + 1} ◀</button>` : ''}
+          `;
+          container.appendChild(eduBox);
+
+          if (stId < 6) {
+            document.getElementById('btn-next-stage').onclick = () => {
+              triggerBlastDoors(`OPENING GATE 0${stId + 1}...`, () => {
+                state.currentStage = stId + 1;
+                saveState();
+                renderCurrentStage(false);
+              });
+            };
+          }
+        }
+      }
+
+      /* -------------------- STAGE 1: ACCESS TERMINAL -------------------- */
+      function buildStage1(parent, isSolved) {
+        const isEasy = state.difficulty === 1;
+        parent.innerHTML = `
+          <div class="puzzle-card">
+            <h3>۱. مرتب‌سازی الگوریتم احراز هویت (Drag & Drop یا دکمه‌های ▲ / ▼)</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
+              بلوک‌های زیر را به ترتیب منطقی اجرای یک پروتکل احراز هویت (از گام ۱ تا گام ۴) مرتب کنید:
+            </p>
+            <ul class="sortable-list" id="s1-sortable"></ul>
+            <div id="s1-order-status" style="margin-top:8px; font-size:0.86rem;"></div>
+          </div>
+
+          <div class="puzzle-card">
+            <h3>۲. تشخیص الگوی عددی و ردیابی شبه‌کد</h3>
+            <p style="font-size:0.92rem; margin-bottom:8px;">
+              <strong>بخش الف (دو رقم اول کد):</strong> عدد بعدی در دنباله <span class="mono text-cyan" style="font-size:1.08rem;">${PZ().seq}</span> چیست؟
+              ${isEasy ? '<span class="text-green" style="font-size:0.84rem;">(قاعده: هر عدد ۲ تا از عدد قبلی بیشتر است)</span>' : ''}
+            </p>
+            <div style="margin-bottom: 10px;">
+              <strong style="font-size:0.92rem;">بخش ب (دو رقم دوم کد):</strong> خروجی نهایی متغیر <span class="mono text-cyan">x</span> در شبه‌کد زیر چند است؟
+              <div class="code-editor" style="margin-top:6px;">${PZ().code}</div>
+            </div>
+            <div style="background: rgba(0,243,255,0.08); padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 12px;">
+              💡 <strong>فرمول کد ورود ۴ رقمی:</strong> عدد بخش الف را کنار عدد بخش ب بگذارید (<span class="mono">[بخش الف][بخش ب]</span>) و مطمئن شوید الگوریتم بالا به ترتیب صحیح مرتب شده است.
+            </div>
+            <div style="display:flex; gap:10px; max-width:440px;">
+              <input type="text" id="s1-code-input" class="ltr mono" maxlength="4" placeholder="کد ۴ رقمی را وارد کنید..." ${isSolved ? 'disabled' : ''} />
+              <button class="btn btn-green" id="s1-submit-btn" ${isSolved ? 'disabled' : ''}>🔓 باز کردن قفل</button>
+            </div>
+          </div>
+        `;
+
+        const ul = parent.querySelector('#s1-sortable');
+        let dragSrcIndex = null;
+
+        function renderList() {
+          ul.innerHTML = '';
+          state.s1Order.forEach((item, idx) => {
+            const li = document.createElement('li');
+            li.className = 'sortable-item';
+            li.draggable = !isSolved;
+
+            const span = document.createElement('span');
+            span.textContent = item.text;
+
+            const controls = document.createElement('div');
+            controls.className = 'order-btns';
+
+            const upBtn = document.createElement('button');
+            upBtn.className = 'order-btn';
+            upBtn.textContent = '▲';
+            upBtn.title = 'انتقال به بالا';
+            upBtn.disabled = isSolved || idx === 0;
+            upBtn.onclick = () => {
+              [state.s1Order[idx - 1], state.s1Order[idx]] = [state.s1Order[idx], state.s1Order[idx - 1]];
+              SoundFX.play('click');
+              saveState();
+              renderList();
+            };
+
+            const downBtn = document.createElement('button');
+            downBtn.className = 'order-btn';
+            downBtn.textContent = '▼';
+            downBtn.title = 'انتقال به پایین';
+            downBtn.disabled = isSolved || idx === state.s1Order.length - 1;
+            downBtn.onclick = () => {
+              [state.s1Order[idx + 1], state.s1Order[idx]] = [state.s1Order[idx], state.s1Order[idx + 1]];
+              SoundFX.play('click');
+              saveState();
+              renderList();
+            };
+
+            controls.appendChild(upBtn);
+            controls.appendChild(downBtn);
+            li.appendChild(span);
+            li.appendChild(controls);
+
+            li.addEventListener('dragstart', () => {
+              dragSrcIndex = idx;
+              li.classList.add('dragging');
+            });
+            li.addEventListener('dragend', () => li.classList.remove('dragging'));
+            li.addEventListener('dragover', (e) => e.preventDefault());
+            li.addEventListener('drop', (e) => {
+              e.preventDefault();
+              if (dragSrcIndex !== null && dragSrcIndex !== idx) {
+                const moved = state.s1Order.splice(dragSrcIndex, 1)[0];
+                state.s1Order.splice(idx, 0, moved);
+                SoundFX.play('click');
+                saveState();
+                renderList();
+              }
+            });
+
+            ul.appendChild(li);
+          });
+
+          const isOrderCorrect = state.s1Order.map(x => x.id).join(',') === 'step1,step2,step3,step4';
+          const statusEl = parent.querySelector('#s1-order-status');
+          statusEl.innerHTML = isOrderCorrect
+            ? '<span class="text-green">✔ ترتیب اجرای الگوریتم کاملاً صحیح است!</span>'
+            : '<span class="text-amber">⚠️ ترتیب فعلی الگوریتم هنوز صحیح نیست.</span>';
+        }
+
+        renderList();
+
+        parent.querySelector('#s1-submit-btn').onclick = () => {
+          const isOrderCorrect = state.s1Order.map(x => x.id).join(',') === 'step1,step2,step3,step4';
+          const entered = sanitizeText(parent.querySelector('#s1-code-input').value);
+          if (!isOrderCorrect) {
+            registerMistake('ترتیب دستورات الگوریتم در بخش اول هنوز اشتباه است! ابتدا گام‌های ۱ تا ۴ را مرتب کنید.');
+            return;
+          }
+          if (chkAns(1, entered)) {
+            completeMainStage(1, PZ().k1);
+          } else {
+            registerMistake('کد ۴ رقمی نادرست است! اختلاف عددهای دنباله و ردیابی جدول x را دوباره بررسی کنید.');
+          }
+        };
+      }
+
+      /* -------------------- STAGE 2: CIPHER ROOM -------------------- */
+      function buildStage2(parent, isSolved) {
+        const isEasy = state.difficulty === 1;
+        parent.innerHTML = `
+          <div class="puzzle-card">
+            <h3>۱. چرخ رمز سزار تعاملی (Caesar Shift Decoder)</h3>
+            <p style="font-size:0.9rem; margin-bottom:10px;">
+              پیام رادیویی زیر از پایانه مخفی رهگیری شده است. با تغییر اسلایدر زیر، کلید جابه‌جایی معکوس (Shift) را پیدا کنید تا یک عبارت معنادار انگلیسی ظاهر شود:
+              ${isEasy ? '<strong class="text-green">(راهنمای سطح ۱: شیفت معکوس برابر با 3- است)</strong>' : ''}
+            </p>
+            <div class="code-editor" style="font-size:1.18rem; text-align:center; letter-spacing:3px; color:var(--cyan); margin-bottom:12px;">
+              INTERCEPTED CIPHERTEXT: "${PZ().ct}"
+            </div>
+
+            <div class="cipher-wheel-box">
+              <div style="flex:1; min-width:220px;">
+                <label style="font-size:0.85rem; color:var(--amber); display:block; margin-bottom:6px;">
+                  تنظیم کلید رمزگشایی (جابه‌جایی به عقب): <strong id="wheel-shift-val" class="mono">0</strong>
+                </label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button class="order-btn" id="btn-shift-dec" title="کاهش شیفت">-</button>
+                  <input type="range" id="caesar-slider" min="0" max="25" value="${state.s2WheelShift}" style="cursor:pointer;" />
+                  <button class="order-btn" id="btn-shift-inc" title="افزایش شیفت">+</button>
+                </div>
+              </div>
+              <div style="flex:1.5; min-width:240px;">
+                <div style="font-size:0.8rem; color:var(--text-muted);">خروجی زنده پیام رمزگشایی‌شده:</div>
+                <div id="caesar-live-preview" class="mono text-green" style="font-size:1.15rem; font-weight:bold; direction:ltr; text-align:left; margin-top:4px;"></div>
+              </div>
+              <div class="alphabet-strip" id="alphabet-strip" style="width:100%;"></div>
+            </div>
+          </div>
+
+          <div class="puzzle-card">
+            <h3>۲. ساخت رمز محرمانه آزمایشگاه</h3>
+            <p style="font-size:0.92rem; margin-bottom:12px;">
+              پس از رمزگشایی پیام رادیویی بالا، <strong>کلمه سوم پیام رمزگشایی‌شده</strong> را با خط تیره به <strong>عدد کلید شیفت دو رقمی</strong> متصل کنید:<br>
+              فرمت رمز آزمایشگاه: <span class="mono text-amber">[کلمه سوم انگلیسی]-[کلید دو رقمی]</span>
+            </p>
+            <div style="display:flex; gap:10px; max-width:460px;">
+              <input type="text" id="s2-code-input" class="ltr mono" placeholder="رمز آزمایشگاه را وارد کنید..." ${isSolved ? 'disabled' : ''} />
+              <button class="btn btn-green" id="s2-submit-btn" ${isSolved ? 'disabled' : ''}>🔓 تأیید رمز</button>
+            </div>
+          </div>
+        `;
+
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const slider = parent.querySelector('#caesar-slider');
+        const shiftValEl = parent.querySelector('#wheel-shift-val');
+        const previewEl = parent.querySelector('#caesar-live-preview');
+        const stripEl = parent.querySelector('#alphabet-strip');
+
+        function decodeCaesar(str, backShift) {
+          return str.split('').map(ch => {
+            const idx = alphabet.indexOf(ch);
+            if (idx === -1) return ch;
+            return alphabet[(idx - backShift + 26) % 26];
+          }).join('');
+        }
+
+        function updateWheel() {
+          const s = Number(slider.value);
+          state.s2WheelShift = s;
+          shiftValEl.textContent = `-${s} (کلید ${String(s).padStart(2, '0')})`;
+          previewEl.textContent = decodeCaesar(PZ().ct, s);
+
+          stripEl.innerHTML = '';
+          for (let i = 0; i < 26; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'alpha-cell';
+            const decodedChar = alphabet[(i - s + 26) % 26];
+            cell.innerHTML = `${alphabet[i]}<span>${decodedChar}</span>`;
+            stripEl.appendChild(cell);
+          }
+        }
+
+        slider.oninput = () => {
+          SoundFX.play('click');
+          updateWheel();
+        };
+        parent.querySelector('#btn-shift-dec').onclick = () => {
+          slider.value = (Number(slider.value) - 1 + 26) % 26;
+          SoundFX.play('click');
+          updateWheel();
+        };
+        parent.querySelector('#btn-shift-inc').onclick = () => {
+          slider.value = (Number(slider.value) + 1) % 26;
+          SoundFX.play('click');
+          updateWheel();
+        };
+        updateWheel();
+
+        parent.querySelector('#s2-submit-btn').onclick = () => {
+          const val = sanitizeText(parent.querySelector('#s2-code-input').value).toUpperCase();
+          if (chkAns(2, val)) {
+            completeMainStage(2, PZ().k2);
+          } else {
+            registerMistake('رمز وارد شده صحیح نیست! کلمه سوم پیام رمزگشایی‌شده (DAWN) و کلید دو رقمی (03) را با خط تیره وارد کنید.');
+          }
+        };
+      }
+
+      /* -------------------- STAGE 3: DIGITAL INVESTIGATION -------------------- */
+      function buildStage3(parent, isSolved) {
+        const logsData = [
+          { time: '08:40:12', user: 's.moradi', ip: '10.0.14.21', status: 'SUCCESS', note: 'ورود عادی از ایستگاه کاری داخلی' },
+          { time: '10:15:44', user: 'a.tehrani', ip: '10.0.14.05', status: 'SUCCESS', note: 'بررسی مدل‌های هوش مصنوعی' },
+          { time: '03:14:02', user: 'k.radmehr', ip: '185.220.101.4', status: 'FAILED (4x)', note: 'تلاش ناموفق ورود از آدرس IP خارجی' },
+          { time: '03:14:49', user: 'k.radmehr', ip: '185.220.101.4', status: 'SUCCESS', note: 'ورود موفق پس از کلیک روی لینک فیشینگ و کپی project_omega.db' },
+          { time: '13:05:19', user: 'n.rahimi', ip: '10.0.14.33', status: 'SUCCESS', note: 'تعمیر و نگهداری سنسورهای دما' },
+          { time: '15:22:08', user: 'l.karimi', ip: '10.0.14.18', status: 'SUCCESS', note: 'به‌روزرسانی مستندات ایمنی' }
+        ];
+
+        parent.innerHTML = `
+          <div class="puzzle-card">
+            <h3>۱. کنسول تحلیل امنیت (SOC) — لاگ‌ها، ایمیل‌ها و فایل‌های سیستم</h3>
+            <div class="soc-tabs">
+              <button class="soc-tab active" data-tab="logs">📊 گزارش ورود کاربران (6 رکورد)</button>
+              <button class="soc-tab" data-tab="emails">📧 صندوق ایمیل داخلی (2 پیام)</button>
+              <button class="soc-tab" data-tab="files">📁 فایل‌های مجازی سیستم (3 فایل)</button>
+            </div>
+
+            <div id="soc-panel-logs">
+              <div style="margin-bottom:8px;">
+                <input type="text" id="log-filter-input" placeholder="فیلتر بر اساس نام کاربری، IP یا وضعیت (مثلاً FAILED یا 185)..." />
+              </div>
+              <div class="data-table-wrap">
+                <table class="cyber-table">
+                  <thead>
+                    <tr>
+                      <th>زمان</th>
+                      <th>نام کاربری (Username)</th>
+                      <th>آدرس IP</th>
+                      <th>وضعیت</th>
+                      <th>شرح رویداد</th>
+                    </tr>
+                  </thead>
+                  <tbody id="soc-logs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="soc-panel-emails" class="hidden">
+              <div class="email-item">
+                <div class="email-meta">از: <span class="mono ltr text-green">it-notify@lab09.sec</span> | به: <span class="mono">all_researchers@lab09.sec</span> | موضوع: اطلاعیه رسمی به‌روزرسانی شبکه</div>
+                <p style="font-size:0.86rem;">همکاران گرامی، امشب ساعت ۲۳ سرورهای داخلی آزمایشگاه به‌روزرسانی می‌شوند. پشتیبانی فناوری اطلاعات هرگز رمز عبور شما را از طریق ایمیل درخواست نمی‌کند.</p>
+              </div>
+              <div class="email-item" style="border-color: rgba(255,42,85,0.5);">
+                <div class="email-meta">از: <span class="mono ltr text-crimson">admin@lab09-sec.co</span> | به: <span class="mono text-amber">k.radmehr@lab09.sec</span> | موضوع: اقدام فوری: تأیید نشست امنیتی!</div>
+                <p style="font-size:0.86rem;">هشدار امنیتی: حساب شما در معرض مسدودسازی است! ظرف ۵ دقیقه آینده روی لینک زیر کلیک کرده و نام کاربری و رمز خود را وارد کنید: <span class="mono ltr text-crimson">http://lab09-sec.co/verify-login</span></p>
+              </div>
+            </div>
+
+            <div id="soc-panel-files" class="hidden">
+              <div class="code-editor" style="margin-bottom:8px;">
+                <strong style="color:#00f3ff;">[FILE 1: auth.log]</strong><br>
+                03:14:02 WARN sshd: Failed password for k.radmehr from 185.220.101.4<br>
+                03:14:49 INFO sshd: Accepted password for k.radmehr from 185.220.101.4
+              </div>
+              <div class="code-editor" style="margin-bottom:8px;">
+                <strong style="color:#ffb800;">[FILE 2: usb_mount.txt]</strong><br>
+                03:16:10 ALERT: Unauthorized export of "project_omega.db" (2.4 GB) initiated by user [k.radmehr]
+              </div>
+              <div class="code-editor">
+                <strong style="color:#ff2a55;">[FILE 3: mail_headers.eml]</strong><br>
+                Return-Path: &lt;admin@lab09-sec.co&gt; (SPOOFED DOMAIN - Real domain is lab09.sec)<br>
+                Delivered-To: k.radmehr@lab09.sec | Link-Clicked: TRUE
+              </div>
+            </div>
+          </div>
+
+          <div class="puzzle-card">
+            <h3>۲. ثبت نام کاربری فرد آلوده / نفوذگر</h3>
+            <p style="font-size:0.9rem; margin-bottom:10px;">
+              پس از بررسی لاگ‌های ورود، ایمیل فیشینگ و فایل‌های سیستم، <strong>نام کاربری دقیق (Username)</strong> فردی که حساب او آلوده شده و اقدام به استخراج داده‌ها کرده است را وارد کنید:
+            </p>
+            <div style="display:flex; gap:10px; max-width:460px;">
+              <input type="text" id="s3-code-input" class="ltr mono" placeholder="نام کاربری فرد مشکوک..." ${isSolved ? 'disabled' : ''} />
+              <button class="btn btn-green" id="s3-submit-btn" ${isSolved ? 'disabled' : ''}>🔓 مسدودسازی حساب</button>
+            </div>
+          </div>
+        `;
+
+        const tbody = parent.querySelector('#soc-logs-tbody');
+        function renderLogs(filterText = '') {
+          tbody.innerHTML = '';
+          const q = filterText.toLowerCase();
+          logsData
+            .filter(r => !q || r.user.toLowerCase().includes(q) || r.ip.includes(q) || r.status.toLowerCase().includes(q) || r.note.includes(q))
+            .forEach(r => {
+              const tr = document.createElement('tr');
+              const isSuspicious = r.ip.startsWith('185.');
+              tr.innerHTML = `
+                <td class="mono">${r.time}</td>
+                <td class="mono ${isSuspicious ? 'text-amber' : ''}">${r.user}</td>
+                <td class="mono ltr">${r.ip}</td>
+                <td class="mono ${r.status.includes('FAILED') ? 'text-crimson' : 'text-green'}">${r.status}</td>
+                <td>${r.note}</td>
+              `;
+              tbody.appendChild(tr);
+            });
+        }
+        renderLogs();
+
+        parent.querySelector('#log-filter-input').oninput = (e) => renderLogs(e.target.value);
+
+        parent.querySelectorAll('.soc-tab').forEach(tab => {
+          tab.onclick = () => {
+            SoundFX.play('click');
+            parent.querySelectorAll('.soc-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const target = tab.getAttribute('data-tab');
+            ['logs', 'emails', 'files'].forEach(p => {
+              parent.querySelector(`#soc-panel-${p}`).classList.toggle('hidden', p !== target);
+            });
+          };
+        });
+
+        parent.querySelector('#s3-submit-btn').onclick = () => {
+          const val = sanitizeText(parent.querySelector('#s3-code-input').value).toLowerCase();
+          if (chkAns(3, val)) {
+            completeMainStage(3, PZ().k3);
+          } else {
+            registerMistake('نام کاربری وارد شده صحیح نیست! لاگ ساعت 03:14 بامداد و گیرنده ایمیل فیشینگ را بررسی کنید.');
+          }
+        };
+      }
+
+      /* -------------------- STAGE 4: DEBUGGING LAB (PYTHON) -------------------- */
+      function buildStage4(parent, isSolved) {
+        parent.innerHTML = `
+          <div class="puzzle-card">
+            <h3>۱. ویرایشگر و شبیه‌ساز اجرای کد Python</h3>
+            <p style="font-size:0.9rem; margin-bottom:10px;">
+              قطعه کد پایتون زیر دارای خطای نحوی (Syntax Error) است. بخش‌های مشخص‌شده در کد را اصلاح کنید و سپس دکمه <strong>«اجرای آزمایشی کد»</strong> را بزنید:
+            </p>
+
+            <div class="code-editor">
+              <div><span class="code-line-num">1</span><span style="color:#ff79c6;">def</span> <span style="color:#50fa7b;">calc_core_key</span>(codes):</div>
+              <div><span class="code-line-num">2</span>&nbsp;&nbsp;&nbsp;&nbsp;total = 0</div>
+              <div><span class="code-line-num">3</span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#ff79c6;">for</span> c <span style="color:#ff79c6;">in</span> codes
+                <select id="py-fix-colon" class="code-inline-select" ${isSolved ? 'disabled' : ''}>
+                  <option value="">(بدون علامت)</option>
+                  <option value=":">:</option>
+                  <option value=";">;</option>
+                </select>
+              </div>
+              <div><span class="code-line-num">4</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#ff79c6;">if</span> c % ${PZ().m}
+                <select id="py-fix-eq" class="code-inline-select" ${isSolved ? 'disabled' : ''}>
+                  <option value="==">==</option>
+                  <option value="=">=</option>
+                  <option value="!=">!=</option>
+                </select> ${PZ().rhs}:
+              </div>
+              <div><span class="code-line-num">5</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${PZ().body}</div>
+              <div><span class="code-line-num">6</span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#ff79c6;">return</span> total</div>
+              <div><span class="code-line-num">7</span></div>
+              <div><span class="code-line-num">8</span><span style="color:#8be9fd;">print</span>(calc_core_key(${PZ().list}))</div>
+            </div>
+
+            <div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <button class="btn" id="btn-run-python">▶ اجرای آزمایشی کد (Run Python)</button>
+              <span style="font-size:0.82rem; color:var(--text-muted);">خروجی واقعی کد در ترمینال پایین نمایش داده می‌شود.</span>
+            </div>
+
+            <div class="terminal-output" id="python-terminal">>>> Python 3.12 Sandbox Ready. Click "Run Python" to test...</div>
+          </div>
+
+          <div class="puzzle-card">
+            <h3>۲. ثبت کد فعال‌سازی هسته</h3>
+            <p style="font-size:0.9rem; margin-bottom:10px;">
+              پس از مشاهده خروجی عددی برنامه در ترمینال بالا، آن را با پیشوند <span class="mono text-cyan">PY-</span> ترکیب و وارد کنید (فرمت: <span class="mono text-amber">PY-[عدد خروجی]</span>):
+            </p>
+            <div style="display:flex; gap:10px; max-width:460px;">
+              <input type="text" id="s4-code-input" class="ltr mono" placeholder="کد فعال‌سازی را وارد کنید..." ${isSolved ? 'disabled' : ''} />
+              <button class="btn btn-green" id="s4-submit-btn" ${isSolved ? 'disabled' : ''}>🔓 تأیید کد پایتون</button>
+            </div>
+          </div>
+        `;
+
+        const term = parent.querySelector('#python-terminal');
+        parent.querySelector('#btn-run-python').onclick = () => {
+          SoundFX.play('click');
+          const colonVal = parent.querySelector('#py-fix-colon').value;
+          const eqVal = parent.querySelector('#py-fix-eq').value;
+
+          if (colonVal !== ':') {
+            term.style.color = 'var(--crimson)';
+            term.textContent = '  File "core_calc.py", line 3\n    for c in codes\n                  ^\nSyntaxError: expected \':\'';
+            return;
+          }
+          if (eqVal === '=') {
+            term.style.color = 'var(--crimson)';
+            term.textContent = '  File "core_calc.py", line 4\n    if c % 2 = 0:\n       ^^^^^^^^^\nSyntaxError: cannot assign to expression here. Maybe you meant \'==\' instead of \'=\'?';
+            return;
+          }
+          if (eqVal === '!=') {
+            term.style.color = 'var(--amber)';
+            term.textContent = '>>> Output: ' + PZ().wrong + '\n(توجه: علامت مقایسهٔ انتخاب‌شده شرط را اشتباه کرد؛ هدف شرط را دوباره بخوانید)';
+            return;
+          }
+
+          state.s4ColonFixed = true;
+          term.style.color = 'var(--green)';
+          term.textContent = '>>> Process exited with code 0\n>>> Output:\n' + PZ().out;
+        };
+
+        parent.querySelector('#s4-submit-btn').onclick = () => {
+          const val = sanitizeText(parent.querySelector('#s4-code-input').value).toUpperCase();
+          if (chkAns(4, val)) {
+            completeMainStage(4, PZ().k4);
+          } else {
+            registerMistake('کد فعال‌سازی صحیح نیست! خطای خط ۳ (:) را اصلاح کنید، کد را اجرا نمایید و خروجی را با پیشوند PY- وارد کنید.');
+          }
+        };
+      }
+
+      /* -------------------- STAGE 5: HIDDEN DATABASE (SQL) -------------------- */
+      function buildStage5(parent, isSolved) {
+        const dbRows = [
+          { id: 101, agent_name: 'Dr. Sara Moradi', clearance_level: 3, department: 'QUANTUM_OPTICS', access_code: 'ALPHA-310', status: 'ACTIVE' },
+          { id: 102, agent_name: 'Eng. Nima Rahimi', clearance_level: 1, department: 'THERMAL_CTRL', access_code: 'BETA-102', status: 'ACTIVE' },
+          { id: 103, agent_name: 'Kaveh Radmehr', clearance_level: 4, department: 'DATA_ARCHIVE', access_code: 'REVOKED-404', status: 'SUSPENDED' },
+          { id: 104, agent_name: 'Dr. Aria Tehrani', clearance_level: 5, department: 'CORE_AI', access_code: 'OMEGA-904', status: 'ACTIVE' },
+          { id: 105, agent_name: 'Dr. Leila Karimi', clearance_level: 4, department: 'BIO_ETHICS', access_code: 'DELTA-418', status: 'ACTIVE' },
+          { id: 106, agent_name: 'Guest Intern 04', clearance_level: 1, department: 'PUBLIC_LAB', access_code: 'GUEST-009', status: 'INACTIVE' }
+        ];
+
+        parent.innerHTML = `
+          <div class="puzzle-card">
+            <h3>۱. کنسول پایگاه داده SQL — جدول <span class="mono">personnel_logs</span></h3>
+            <p style="font-size:0.9rem; margin-bottom:10px;">
+              با استفاده از کوئری SQL یا فیلترهای سریع زیر، رکوردی را پیدا کنید که <span class="mono text-cyan">clearance_level = 5</span> و <span class="mono text-green">status = 'ACTIVE'</span> دارد:
+            </p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <button class="btn btn-sm sql-preset" data-q="SELECT * FROM personnel_logs">همه رکوردها (SELECT *)</button>
+              <button class="btn btn-sm sql-preset" data-q="SELECT * FROM personnel_logs WHERE clearance_level >= 4 AND status = 'ACTIVE' ORDER BY id DESC">فیلتر سطح ۴ به بالا و فعال</button>
+              <button class="btn btn-sm sql-preset" data-q="SELECT * FROM personnel_logs WHERE clearance_level = 5">فیلتر سطح ۵ (WHERE clearance_level = 5)</button>
+              <button class="btn btn-sm sql-preset" data-q="SELECT * FROM personnel_logs WHERE status = 'ACTIVE' ORDER BY clearance_level ASC">مرتب‌سازی صعودی افراد فعال</button>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+              <input type="text" id="sql-query-input" class="ltr mono" value="SELECT * FROM personnel_logs" />
+              <button class="btn" id="btn-run-sql">▶ اجرای SQL</button>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="cyber-table">
+                <thead>
+                  <tr>
+                    <th>id</th>
+                    <th>agent_name</th>
+                    <th>clearance_level</th>
+                    <th>department</th>
+                    <th>access_code</th>
+                    <th>status</th>
+                  </tr>
+                </thead>
+                <tbody id="sql-result-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="puzzle-card">
+            <h3>۲. استخراج کلید اصلی پایگاه داده</h3>
+            <p style="font-size:0.9rem; margin-bottom:10px;">
+              مقدار ستون <span class="mono text-cyan">access_code</span> مربوط به کارمند فعال دارای بالاترین سطح دسترسی (<span class="mono">clearance_level = 5</span>) را وارد کنید:
+            </p>
+            <div style="display:flex; gap:10px; max-width:460px;">
+              <input type="text" id="s5-code-input" class="ltr mono" placeholder="کلید دسترسی SQL را وارد کنید..." ${isSolved ? 'disabled' : ''} />
+              <button class="btn btn-green" id="s5-submit-btn" ${isSolved ? 'disabled' : ''}>🔓 ثبت کلید اصلی</button>
+            </div>
+          </div>
+        `;
+
+        const tbody = parent.querySelector('#sql-result-tbody');
+        const queryInput = parent.querySelector('#sql-query-input');
+
+        function executeSQL(rawSql) {
+          const q = rawSql.trim();
+          let rows = [...dbRows];
+          const upper = q.toUpperCase();
+
+          if (upper.includes('WHERE')) {
+            const whereClause = q.split(/where/i)[1].split(/order by/i)[0].trim();
+            if (/clearance_level\s*>=\s*4/i.test(whereClause)) {
+              rows = rows.filter(r => r.clearance_level >= 4);
+            } else if (/clearance_level\s*=\s*(\d+)/i.test(whereClause)) {
+              const lvl = Number(whereClause.match(/clearance_level\s*=\s*(\d+)/i)[1]);
+              rows = rows.filter(r => r.clearance_level === lvl);
+            }
+            if (/status\s*=\s*['"]active['"]/i.test(whereClause)) {
+              rows = rows.filter(r => r.status === 'ACTIVE');
+            } else if (/status\s*=\s*['"]suspended['"]/i.test(whereClause)) {
+              rows = rows.filter(r => r.status === 'SUSPENDED');
+            }
+          }
+
+          if (/ORDER\s+BY\s+id\s+DESC/i.test(q)) {
+            rows.sort((a, b) => b.id - a.id);
+          } else if (/ORDER\s+BY\s+clearance_level\s+ASC/i.test(q)) {
+            rows.sort((a, b) => a.clearance_level - b.clearance_level);
+          } else if (/ORDER\s+BY\s+clearance_level\s+DESC/i.test(q)) {
+            rows.sort((a, b) => b.clearance_level - a.clearance_level);
+          }
+
+          tbody.innerHTML = '';
+          if (rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--amber);">هیچ رکوردی با شرط SQL شما مطابقت نداشت.</td></tr>';
+            return;
+          }
+
+          rows.forEach(r => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="mono">${r.id}</td>
+              <td class="ltr">${r.agent_name}</td>
+              <td class="mono text-cyan">${r.clearance_level}</td>
+              <td class="mono ltr">${r.department}</td>
+              <td class="mono ltr text-amber" style="font-weight:bold;">${r.access_code}</td>
+              <td class="mono ${r.status === 'ACTIVE' ? 'text-green' : 'text-crimson'}">${r.status}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        executeSQL(queryInput.value);
+
+        parent.querySelectorAll('.sql-preset').forEach(btn => {
+          btn.onclick = () => {
+            SoundFX.play('click');
+            queryInput.value = btn.getAttribute('data-q');
+            executeSQL(queryInput.value);
+          };
+        });
+
+        parent.querySelector('#btn-run-sql').onclick = () => {
+          SoundFX.play('click');
+          executeSQL(queryInput.value);
+        };
+
+        parent.querySelector('#s5-submit-btn').onclick = () => {
+          const val = sanitizeText(parent.querySelector('#s5-code-input').value).toUpperCase();
+          if (chkAns(5, val)) {
+            completeMainStage(5, PZ().k5);
+          } else {
+            registerMistake('کلید دسترسی SQL نادرست است! رکورد با clearance_level = 5 را در جدول بررسی کنید.');
+          }
+        };
+      }
+
+      /* -------------------- STAGE 6: ZERO CORE (FINAL SYNTHESIS) -------------------- */
+      function buildStage6(parent, isSolved) {
+        const k1 = state.collectedKeys[1] || '6216';
+        const k2 = state.collectedKeys[2] || 'DAWN-03';
+        const k3 = state.collectedKeys[3] || 'k.radmehr';
+        const k4 = state.collectedKeys[4] || 'PY-20';
+        const k5 = state.collectedKeys[5] || 'OMEGA-904';
+
+        const d1 = k1.slice(-2);        // "16"
+        const d2 = k2.split('-')[1];    // "03"
+        const d4 = k4.split('-')[1];    // "20"
+
+        parent.innerHTML = `
+          <div class="puzzle-card" style="border-color: var(--cyan);">
+            <h3>🌌 هسته مرکزی ZERO — افشای راز LAB 09 و پروتکل نجات</h3>
+            <div class="story-box" style="border-right-color: var(--cyan); margin-bottom: 14px;">
+              <strong>فایل صوتی رمزگشایی‌شده از هسته ZERO:</strong><br>
+              «من یک هوش مصنوعی خرابکار نیستم! کاربر نفوذگر (<span class="mono text-amber">${k3}</span>) قصد داشت داده‌های بخش <span class="mono text-cyan">CORE_AI</span> (با کد <span class="mono text-cyan">${k5}</span>) را به بیرون بفروشد تا به سلاح سایبری تبدیل شود. من تمام درهای LAB 09 را قفل کردم تا یک تیم متخصص و اخلاق‌مدار تمام لایه‌ها را بررسی و پروتکل حفاظت از بشریت (<strong>SAVE HUMANITY</strong>) را فعال کند.»
+            </div>
+
+            <h4 style="color: var(--amber); margin-bottom: 8px;">🧩 ترکیب نهایی کلیدهای ۵ مرحله قبل:</h4>
+            <ul style="list-style: none; font-size: 0.9rem; display: grid; gap: 6px; margin-bottom: 14px; background: rgba(0,0,0,0.45); padding: 12px; border-radius: 8px;">
+              <li>۱. دو رقم آخر کد مرحله اول (<span class="mono">${k1}</span>): <strong class="mono text-cyan">${d1}</strong></li>
+              <li>۲. عدد کلید شیفت مرحله دوم (<span class="mono">${k2}</span>): <strong class="mono text-cyan">${d2}</strong></li>
+              <li>۳. هویت نفوذگر مسدودشده (مرحله سوم): <strong class="mono text-green">${k3} ✔</strong></li>
+              <li>۴. عدد خروجی پایتون مرحله چهارم (<span class="mono">${k4}</span>): <strong class="mono text-cyan">${d4}</strong></li>
+              <li>۵. کد دسترسی هسته در پایگاه داده (مرحله پنجم): <strong class="mono text-green">${k5} ✔</strong></li>
+            </ul>
+
+            <p style="font-size: 0.92rem; margin-bottom: 10px;">
+              <strong>فرمول کد نجات نهایی:</strong> پیشوند <span class="mono text-amber">ZERO-</span> را بنویسید و سه عدد دو رقمی بالا (<span class="mono text-cyan">${d1}</span>، <span class="mono text-cyan">${d2}</span>، <span class="mono text-cyan">${d4}</span>) را بدون خط تیره به دنبال آن قرار دهید:<br>
+              فرمت دقیق: <span class="mono text-amber">ZERO-[دو رقم مرحله ۱][دو رقم مرحله ۲][دو رقم مرحله ۴]</span>
+            </p>
+
+            <div style="display:flex; gap:10px; max-width:500px;">
+              <input type="text" id="s6-code-input" class="ltr mono" placeholder="کد نجات نهایی را وارد کنید..." ${isSolved ? 'disabled' : ''} />
+              <button class="btn btn-green" id="s6-submit-btn" ${isSolved ? 'disabled' : ''}>🛡️ اجرای پروتکل نجات</button>
+            </div>
+          </div>
+        `;
+
+        parent.querySelector('#s6-submit-btn').onclick = () => {
+          const val = sanitizeText(parent.querySelector('#s6-code-input').value).toUpperCase();
+          if (val === ('ZERO-' + d1 + d2 + d4)) {
+            completeMainStage(6, 'ZERO-' + d1 + d2 + d4);
+          } else {
+            registerMistake('کد نجات نهایی مطابقت ندارد! پیشوند ZERO- و اتصال سه عدد دو رقمی را بررسی کنید.');
+          }
+        };
+      }
+
+      /* ------------------------------------------------------------------------
+         8. END GAME, RANKING & POST-GAME EDUCATIONAL SOLUTIONS MODAL
+         ------------------------------------------------------------------------ */
+      function finishGame(won) {
+        state.finished = true;
+        state.won = won;
+        clearInterval(timerInterval);
+        document.body.classList.remove('low-time');
+        SoundFX.setUrgency('off');
+        saveState();
+
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+
+        const badge = document.getElementById('end-status-badge');
+        const title = document.getElementById('end-main-title');
+        const story = document.getElementById('end-story-reveal');
+
+        if (won) {
+          SoundFX.play('success');
+          badge.textContent = 'MISSION ACCOMPLISHED // ZERO PROTOCOL ACTIVATED';
+          badge.style.color = 'var(--green)';
+          title.textContent = 'عملیات با موفقیت کامل به پایان رسید!';
+          story.style.borderRightColor = 'var(--green)';
+          story.innerHTML = `
+            <strong class="text-green">🎬 پایان سینمایی — حقیقت LAB 09 آشکار شد:</strong><br>
+            با وارد کردن کد نجات <span class="mono text-cyan">${'ZERO-' + state.collectedKeys[1].slice(-2) + state.collectedKeys[2].split('-')[1] + state.collectedKeys[4].split('-')[1]}</span>، قفل امنیتی LAB 09 با موفقیت باز شد، حساب نفوذگر <span class="mono">k.radmehr</span> برای همیشه مسدود گردید و هسته مرکزی <strong>ZERO</strong> پیام نهایی را روی تمام نمایشگرها ثبت کرد: <em>«سپاسگزارم تیم ${sanitizeText(state.teamName)}؛ شما ثابت کردید که دانش فنی در کنار اخلاق حرفه‌ای می‌تواند آینده بشریت را نجات دهد.»</em>
+          `;
+        } else {
+          SoundFX.play('error');
+          badge.textContent = 'TIME EXPIRED // SYSTEM LOCKDOWN';
+          badge.style.color = 'var(--crimson)';
+          title.textContent = 'زمان مأموریت به پایان رسید!';
+          story.style.borderRightColor = 'var(--crimson)';
+          story.innerHTML = `
+            <strong class="text-crimson">⚠️ گزارش پایان زمان:</strong><br>
+            زمان تعیین‌شده برای LAB 09 به پایان رسید و قرنطینه خودکار هسته فعال شد. عملکرد تیم شما در جدول زیر ثبت شده است و می‌توانید پاسخ‌ها و مفاهیم آموزشی تمام مراحل را بررسی کنید.
+          `;
+        }
+
+        let rankTitle = 'کارآموز دیجیتال';
+        if (state.score > 800) rankTitle = '🏆 استاد پروتکل ZERO';
+        else if (state.score >= 600) rankTitle = '🛡️ متخصص امنیت';
+        else if (state.score >= 400) rankTitle = '💻 متخصص تازه‌کار';
+
+        document.getElementById('end-team-name').textContent = state.teamName;
+        document.getElementById('end-rank-title').textContent = rankTitle;
+        document.getElementById('end-members').textContent = `${state.teamSize} نفر`;
+        document.getElementById('end-completed').textContent = `${state.completedStages.length} از 6`;
+        document.getElementById('end-score').textContent = state.score;
+        document.getElementById('end-mistakes').textContent = state.mistakes;
+        document.getElementById('end-hints').textContent = state.hintsUsedCount;
+        document.getElementById('end-time-left').textContent = formatTime(state.remainingSeconds);
+      }
+
+      function openReviewModal() {
+        const modal = document.getElementById('review-modal');
+        const content = document.getElementById('review-modal-content');
+
+        const answers = LV_REVIEW();
+
+        content.innerHTML = '';
+        STAGES_META.forEach((st, i) => {
+          const card = document.createElement('div');
+          card.className = 'puzzle-card';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong class="text-cyan">مرحله ${st.id}: ${st.fa} (${st.en})</strong>
+              <span class="badge badge-green mono">پاسخ صحیح: ${answers[i].code}</span>
+            </div>
+            <p style="font-size:0.88rem; color:#dbe8ff; margin-bottom:6px;"><strong>روش حل:</strong> ${answers[i].detail}</p>
+            <p style="font-size:0.86rem; color:var(--green);"><strong>مفهوم آموزشی (${st.eduTitle}):</strong> ${st.eduSummary}</p>
+          `;
+          content.appendChild(card);
+        });
+
+        modal.classList.remove('hidden');
+      }
+
+      /* ------------------------------------------------------------------------
+         9. AUTOMATED QA SELF-DIAGNOSTICS SUITE
+         ------------------------------------------------------------------------ */
+      function runSelfDiagnostics() {
+        const checks = [
+          { name: 'رابط کاربری فارسی و راست‌چین (RTL)', pass: document.documentElement.dir === 'rtl' },
+          { name: 'عدم وابستگی به اینترنت و کتابخانه خارجی', pass: document.querySelectorAll('script[src], link[href^="http"]').length === 0 },
+          { name: 'صفحه مقدمه سینمایی و زمان قفل‌شده ۶۰ دقیقه برای همه تیم‌ها', pass: Boolean(document.getElementById('cinematic-intro')) && !document.getElementById('select-duration') },
+          { name: 'حذف کامل پاسخ‌ها از Placeholder فیلدهای ورودی', pass: Array.from(document.querySelectorAll('input')).every(i => !/(6216|DAWN|radmehr|PY-20|OMEGA|160320)/i.test(i.placeholder || '')) },
+          { name: 'پشتیبانی از ذخیره ایزوله localStorage برای تیم‌های مجزا', pass: typeof localStorage !== 'undefined' && getTeamStorageKey('A') !== getTeamStorageKey('B') },
+          { name: 'موتور صوتی آفلاین Web Audio (پالس دلهره‌آور و افکت دروازه‌ها)', pass: typeof SoundFX.play === 'function' && typeof SoundFX.setUrgency === 'function' }
+        ];
+
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = '🧪 گزارش تست خودکار سیستم (QA Diagnostics)';
+        const body = document.getElementById('confirm-text');
+        body.innerHTML = '';
+        checks.forEach(c => {
+          const row = document.createElement('div');
+          row.style.cssText = 'padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1);';
+          row.textContent = `${c.pass ? '✅' : '❌'} ${c.name}`;
+          body.appendChild(row);
+        });
+
+        const yesBtn = document.getElementById('btn-confirm-yes');
+        yesBtn.classList.add('hidden');
+        document.getElementById('btn-confirm-no').onclick = () => {
+          yesBtn.classList.remove('hidden');
+          modal.classList.add('hidden');
+        };
+        modal.classList.remove('hidden');
+      }
+
+      /* ------------------------------------------------------------------------
+         10. CINEMATIC TYPEWRITER INTRO & EVENT LISTENERS
+         ------------------------------------------------------------------------ */
+      const INTRO_STORY_TEXT =
+        'سال ۲۰۴۵ میلادی — ساعت ۰۳:۱۴ بامداد...\n' +
+        'ارتباط ماهواره‌ای با آزمایشگاه فوق‌محرمانه LAB 09 به‌طور ناگهانی قطع شد. درهای ضداتمی یکی پس از دیگری قفل شدند و هوش مصنوعی مرکزی آزمایشگاه با نام رمز «ZERO» کنترل تمام سرورها را به دست گرفت.\n' +
+        'پیام هشدار ZERO روی تمام نمایشگرها ظاهر شده است: «نفوذ به داده‌های هسته شناسایی شد. شمارش معکوس ۶۰ دقیقه‌ای برای نابودی کامل اطلاعات آغاز گردید...»\n' +
+        'شما به‌عنوان تیم واکنش سریع امنیت سایبری وارد قرنطینه شده‌اید. تنها ۶۰ دقیقه فرصت دارید تا ۶ لایه امنیتی را بشکنید و حقیقت پنهان LAB 09 را کشف کنید!';
+
+      let typewriterTimer = null;
+      function startIntroTypewriter() {
+        clearInterval(typewriterTimer);
+        const target = document.getElementById('intro-typed-text');
+        if (!target) return;
+        target.textContent = '';
+        let idx = 0;
+        typewriterTimer = setInterval(() => {
+          if (idx < INTRO_STORY_TEXT.length) {
+            target.textContent += INTRO_STORY_TEXT[idx];
+            if (idx % 3 === 0) SoundFX.play('tick');
+            idx++;
+          } else {
+            clearInterval(typewriterTimer);
+          }
+        }, 28);
+      }
+
+      document.getElementById('btn-intro-audio').onclick = function () {
+        SoundFX.muted = false;
+        SoundFX.init();
+        SoundFX.setUrgency('intro');
+        SoundFX.play('zero');
+        this.textContent = '🔊 صدای محیطی فعال شد';
+        this.classList.add('btn-green');
+        document.getElementById('btn-toggle-sound').textContent = '🔊 صدا';
+      };
+
+      document.getElementById('btn-skip-typewriter').onclick = () => {
+        clearInterval(typewriterTimer);
+        document.getElementById('intro-typed-text').textContent = INTRO_STORY_TEXT;
+        SoundFX.play('click');
+      };
+
+      document.getElementById('btn-enter-briefing').onclick = () => {
+        clearInterval(typewriterTimer);
+        SoundFX.init();
+        SoundFX.setUrgency('intro');
+        triggerBlastDoors('OPENING REGISTRATION TERMINAL...', () => {
+          document.getElementById('cinematic-intro').classList.add('hidden');
+          document.getElementById('start-screen').classList.remove('hidden');
+        });
+      };
+
+      document.getElementById('btn-back-intro').onclick = () => {
+        SoundFX.play('click');
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('cinematic-intro').classList.remove('hidden');
+        startIntroTypewriter();
+      };
+
+      function setupRadioCards(containerId, callback) {
+        const container = document.getElementById(containerId);
+        container.querySelectorAll('.radio-card').forEach(card => {
+          card.onclick = () => {
+            SoundFX.play('click');
+            container.querySelectorAll('.radio-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            callback(Number(card.getAttribute('data-val')));
+          };
+        });
+      }
+
+      setupRadioCards('team-size-selector', (val) => { state.teamSize = val; });
+      setupRadioCards('difficulty-selector', (val) => { state.difficulty = val; });
+
+      function launchGameUI(isResumed = false) {
+        document.getElementById('cinematic-intro').classList.add('hidden');
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        SoundFX.setUrgency(state.remainingSeconds <= 180 ? 'critical' : (state.remainingSeconds <= 600 ? 'tense' : 'normal'));
+        updateHUD();
+        renderCurrentStage(isResumed && Boolean(state.lastZeroDialogue));
+        if (isResumed && state.lastZeroDialogue) {
+          setZeroDialogue(state.lastZeroDialogue, state.lastZeroMode || 'normal');
+        }
+        startTimer();
+      }
+
+      document.getElementById('btn-start-mission').onclick = () => {
+        const rawName = sanitizeText(document.getElementById('input-team-name').value);
+        if (!rawName) {
+          SoundFX.play('error');
+          showToast('⚠️ لطفاً ابتدا نام تیم خود را وارد کنید!', 'var(--amber)');
+          document.getElementById('input-team-name').focus();
+          return;
+        }
+
+        const FIXED_DURATION_MINUTES = 60;
+        state = {
+          teamName: rawName,
+          teamSize: state.teamSize,
+          difficulty: state.difficulty,
+          durationMinutes: FIXED_DURATION_MINUTES,
+          remainingSeconds: FIXED_DURATION_MINUTES * 60,
+          score: 0,
+          mistakes: 0,
+          hintsUsedCount: 0,
+          currentStage: 1,
+          unlockedStages: [1],
+          completedStages: [],
+          bonusSolved: [],
+          stageHintsRevealed: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+          collectedKeys: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' },
+          s1Order: JSON.parse(JSON.stringify(INITIAL_S1_STEPS)),
+          s2WheelShift: 0,
+          s4ColonFixed: false,
+          lastZeroDialogue: '',
+          lastZeroMode: 'normal',
+          paused: false,
+          finished: false,
+          won: false
+        };
+
+        saveState();
+        triggerBlastDoors('SEALING LAB 09 // 60:00 COUNTDOWN STARTED', () => {
+          launchGameUI(false);
+        });
+      };
+
+      document.getElementById('btn-use-hint').onclick = () => {
+        const stId = state.currentStage;
+        const meta = STAGES_META[stId - 1];
+        const revealed = state.stageHintsRevealed[stId] || 0;
+        if (revealed >= meta.hints.length) return;
+
+        SoundFX.play('click');
+        state.stageHintsRevealed[stId] = revealed + 1;
+        state.hintsUsedCount++;
+        state.score = Math.max(0, state.score - 50);
+        updateHUD();
+        renderHintsPanel();
+        saveState();
+        showToast('💡 راهنمایی جدید باز شد (-۵۰ امتیاز)', 'var(--amber)');
+      };
+
+      document.getElementById('btn-toggle-sound').onclick = function () {
+        SoundFX.muted = !SoundFX.muted;
+        this.textContent = SoundFX.muted ? '🔇 بی‌صدا' : '🔊 صدا';
+        if (SoundFX.muted) {
+          SoundFX.stopAmbient();
+        } else {
+          SoundFX.restartAmbientLoop();
+        }
+      };
+
+      document.getElementById('btn-pause-game').onclick = () => {
+        SoundFX.play('click');
+        state.paused = true;
+        SoundFX.stopAmbient();
+        saveState();
+        document.getElementById('pause-overlay').classList.remove('hidden');
+      };
+      document.getElementById('btn-resume-game').onclick = () => {
+        SoundFX.play('click');
+        state.paused = false;
+        SoundFX.restartAmbientLoop();
+        saveState();
+        document.getElementById('pause-overlay').classList.add('hidden');
+      };
+
+      function askResetForNextTeam() {
+        SoundFX.play('click');
+        const modal = document.getElementById('confirm-modal');
+        const yesBtn = document.getElementById('btn-confirm-yes');
+        yesBtn.classList.remove('hidden');
+        document.getElementById('confirm-title').textContent = 'شروع مأموریت برای تیم بعدی';
+        document.getElementById('confirm-text').textContent = 'آیا مطمئن هستید که می‌خواهید به صفحه مقدمه بازگردید تا تیم بعدی مأموریت جدید را آغاز کند؟ (پیشرفت تیم فعلی در حافظه محفوظ می‌ماند)';
+        modal.classList.remove('hidden');
+
+        yesBtn.onclick = () => {
+          modal.classList.add('hidden');
+          clearInterval(timerInterval);
+          document.body.classList.remove('low-time');
+          SoundFX.setUrgency('intro');
+          saveState();
+          document.getElementById('game-screen').classList.add('hidden');
+          document.getElementById('end-screen').classList.add('hidden');
+          document.getElementById('start-screen').classList.add('hidden');
+          document.getElementById('input-team-name').value = '';
+          refreshSavedSessionsUI();
+          document.getElementById('cinematic-intro').classList.remove('hidden');
+          startIntroTypewriter();
+        };
+        document.getElementById('btn-confirm-no').onclick = () => {
+          modal.classList.add('hidden');
+        };
+      }
+
+      document.getElementById('btn-reset-team').onclick = askResetForNextTeam;
+      document.getElementById('btn-new-team-end').onclick = () => {
+        clearInterval(timerInterval);
+        SoundFX.setUrgency('intro');
+        document.getElementById('end-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('input-team-name').value = '';
+        refreshSavedSessionsUI();
+        document.getElementById('cinematic-intro').classList.remove('hidden');
+        startIntroTypewriter();
+      };
+
+      document.getElementById('btn-open-review').onclick = () => {
+        SoundFX.play('click');
+        openReviewModal();
+      };
+      document.getElementById('btn-close-review').onclick = () => {
+        SoundFX.play('click');
+        document.getElementById('review-modal').classList.add('hidden');
+      };
+
+      document.getElementById('btn-run-qa').onclick = () => {
+        SoundFX.play('click');
+        runSelfDiagnostics();
+      };
+
+      window.addEventListener('DOMContentLoaded', () => {
+        refreshSavedSessionsUI();
+        startIntroTypewriter();
+      });
+    
+      /* ==========================================================================
+         11. PRO LAYER — Scoring bonuses, leaderboard, certificate, facilitator
+             console (Ctrl+Shift+F), ZERO interference events, accessibility
+         ========================================================================== */
+      const LB_KEY = 'zero_protocol_leaderboard_v1';
+      function lbLoad() { try { return JSON.parse(localStorage.getItem(LB_KEY)) || []; } catch (e) { return []; } }
+      function lbSave(a) { try { localStorage.setItem(LB_KEY, JSON.stringify(a)); } catch (e) {} }
+      function proRank(s) { return s > 800 ? 'استاد پروتکل ZERO' : s >= 600 ? 'متخصص امنیت' : s >= 400 ? 'متخصص تازه‌کار' : 'کارآموز دیجیتال'; }
+      function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+      const _finishOrig = finishGame;
+      finishGame = function (won) {
+        if (!state.proScored) {
+          state.proScored = true;
+          const b = { time: 0, clean: 0, noHint: 0 };
+          if (won) {
+            b.time = Math.min(100, Math.floor(state.remainingSeconds / 60) * 5);
+            if (!state.mistakes) b.clean = 50;
+            if (!state.hintsUsedCount) b.noHint = 50;
+          }
+          state.proBonus = b;
+          state.score += b.time + b.clean + b.noHint;
+          const lb = lbLoad();
+          lb.push({ team: state.teamName, size: state.teamSize, diff: state.difficulty, score: state.score,
+            stages: state.completedStages.length, elapsed: state.durationMinutes * 60 - state.remainingSeconds,
+            mistakes: state.mistakes, hints: state.hintsUsedCount, won: !!won, ts: Date.now() });
+          lb.sort((x, y) => y.score - x.score || x.elapsed - y.elapsed);
+          lbSave(lb.slice(0, 100));
+          saveState();
+        }
+        _finishOrig(won);
+        renderEndExtras();
+      };
+
+      function renderEndExtras() {
+        const old = document.getElementById('pro-end'); if (old) old.remove();
+        const wrap = el('div', 'glass-panel pro-end'); wrap.id = 'pro-end';
+        const b = state.proBonus || { time: 0, clean: 0, noHint: 0 };
+        wrap.appendChild(el('h3', 'text-cyan', '📊 تفکیک امتیاز پایانی'));
+        const bl = el('div', 'pro-bonus');
+        [['⏱ پاداش زمان باقی‌مانده', b.time], ['🎯 بدون پاسخ اشتباه', b.clean], ['🧠 بدون راهنمایی', b.noHint]]
+          .forEach(r => bl.appendChild(el('span', 'badge ' + (r[1] ? 'badge-green' : ''), r[0] + ': +' + r[1])));
+        wrap.appendChild(bl);
+        wrap.appendChild(el('h3', 'text-amber', '🏆 جدول برترین‌های کارگاه'));
+        const tbl = el('table', 'pro-table');
+        const hd = tbl.insertRow();
+        ['#', 'تیم', 'امتیاز', 'مراحل', 'زمان', 'نتیجه'].forEach(h => hd.appendChild(el('th', '', h)));
+        lbLoad().slice(0, 10).forEach((r, i) => {
+          const tr = tbl.insertRow();
+          if (r.ts && r.team === state.teamName && r.score === state.score) tr.className = 'me';
+          [i + 1, r.team, r.score, r.stages + '/6', formatTime(r.elapsed), r.won ? '✅' : '⌛'].forEach(v => tr.insertCell().textContent = v);
+        });
+        wrap.appendChild(tbl);
+        const cert = el('button', 'btn btn-green btn-sm', '🖨 چاپ گواهی و کارنامه تیم');
+        cert.onclick = () => { SoundFX.play('click'); printCertificate(); };
+        wrap.appendChild(cert);
+        const anchor = document.getElementById('btn-open-review').parentElement;
+        anchor.parentElement.insertBefore(wrap, anchor);
+      }
+
+      function printCertificate() {
+        let c = document.getElementById('pro-cert'); if (c) c.remove();
+        c = el('div', 'pro-cert'); c.id = 'pro-cert';
+        c.appendChild(el('div', 'pc-eyebrow', 'LAB 09 // ZERO PROTOCOL'));
+        c.appendChild(el('h1', '', 'گواهی شرکت در مأموریت'));
+        c.appendChild(el('p', '', 'این گواهی به تیم'));
+        c.appendChild(el('h2', '', state.teamName));
+        c.appendChild(el('p', '', state.teamSize + ' عضو — سطح LEVEL ' + state.difficulty + ' — ' + state.completedStages.length + ' از ۶ مرحله — ' + state.score + ' امتیاز'));
+        c.appendChild(el('h3', '', 'رتبه: ' + proRank(state.score)));
+        c.appendChild(el('p', 'pc-date', new Date().toLocaleDateString('fa-IR')));
+        document.body.appendChild(c);
+        window.print();
+      }
+
+      /* ---- Facilitator console ---- */
+      function toggleFacilitator() {
+        const ex = document.getElementById('pro-fac');
+        if (ex) { ex.remove(); return; }
+        const o = el('div', 'pro-fac'); o.id = 'pro-fac'; o.setAttribute('role', 'dialog');
+        const box = el('div', 'glass-panel pro-fac-box');
+        box.appendChild(el('h3', 'text-amber', '🛠 کنسول تسهیل‌گر (Ctrl+Shift+F)'));
+        const add = (label, fn, cls) => { const b = el('button', 'btn btn-sm ' + (cls || ''), label); b.onclick = () => { fn(); }; box.appendChild(b); };
+        const inGame = () => !document.getElementById('game-screen').classList.contains('hidden') && !state.finished;
+        add('➕ ۵ دقیقه زمان', () => { if (inGame()) { state.remainingSeconds += 300; updateHUD(); saveState(); showToast('⏱ ۵ دقیقه اضافه شد', 'var(--amber)'); } });
+        add('➖ ۵ دقیقه زمان', () => { if (inGame()) { state.remainingSeconds = Math.max(5, state.remainingSeconds - 300); updateHUD(); saveState(); } });
+        add('⏸/▶ توقف یا ادامه', () => { const p = document.getElementById('pause-overlay'); document.getElementById(p.classList.contains('hidden') ? 'btn-pause-game' : 'btn-resume-game').click(); });
+        add('⬇ خروجی CSV نتایج', () => {
+          const rows = [['team', 'size', 'level', 'score', 'stages', 'elapsed_sec', 'mistakes', 'hints', 'won']]
+            .concat(lbLoad().map(r => [r.team, r.size, r.diff, r.score, r.stages, r.elapsed, r.mistakes, r.hints, r.won]));
+          const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+          a.download = 'zero_protocol_results.csv'; a.click();
+        }, 'btn-green');
+        add('🗑 پاک‌کردن جدول برترین‌ها', () => { if (confirm('جدول برترین‌ها پاک شود؟')) { lbSave([]); showToast('جدول پاک شد', 'var(--crimson)'); } }, 'btn-crimson');
+        add('✕ بستن', () => o.remove());
+        o.appendChild(box); document.body.appendChild(o);
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && (e.key === 'F' || e.key === 'f')) { e.preventDefault(); toggleFacilitator(); }
+        if (e.key === 'Escape') { const f = document.getElementById('pro-fac'); if (f) f.remove(); }
+      });
+
+      /* ---- ZERO interference events (random atmosphere) ---- */
+      const INTERFERENCE = [
+        'ZERO // من همه‌ی حرکت‌های شما را می‌بینم.',
+        'ZERO // ۶۰ دقیقه کافی نیست... برای هیچ‌کس.',
+        'ZERO // دروازه‌ی بعدی را اشتباه انتخاب نکنید.',
+        'ZERO // ضربان قلب تیم شما تندتر شد.',
+        'ENTITY-09 // سیگنال ناشناس در شبکه داخلی شناسایی شد.'
+      ];
+      let nextEvent = Date.now() + 70000;
+      setInterval(() => {
+        const g = document.getElementById('game-screen');
+        if (!g || g.classList.contains('hidden') || state.paused || state.finished || Date.now() < nextEvent) return;
+        nextEvent = Date.now() + 70000 + Math.random() * 80000;
+        let n = document.getElementById('pro-glitch');
+        if (!n) { n = el('div', 'pro-glitch mono'); n.id = 'pro-glitch'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
+        n.textContent = INTERFERENCE[Math.floor(Math.random() * INTERFERENCE.length)];
+        n.classList.add('on'); document.body.classList.add('pro-shake');
+        SoundFX.play('zero');
+        setTimeout(() => { n.classList.remove('on'); document.body.classList.remove('pro-shake'); }, 3000);
+      }, 5000);
+
+      /* ---- Accessibility ---- */
+      ['toast-msg', 'zero-dialogue'].forEach(id => { const x = document.getElementById(id); if (x) { x.setAttribute('aria-live', 'polite'); x.setAttribute('role', 'status'); } });
+    
+      /* ==========================================================================
+         12. ANSWER HASHING + CCTV VISUAL INVESTIGATION + FACILITATOR EXTRAS
+         ========================================================================== */
+      function H(s){let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+        h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+        return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+
+      /* ---- Facilitator extras ---- */
+      const _toggleFacOrig = toggleFacilitator;
+      toggleFacilitator = function () {
+        _toggleFacOrig();
+        const box = document.querySelector('#pro-fac .pro-fac-box'); if (!box) return;
+        const stat = el('div', 'pro-fac-stat mono', ''); 
+        const upd = () => { stat.textContent = state.teamName ? ('تیم: ' + state.teamName + ' | مرحله ' + state.currentStage + '/6 | امتیاز ' + state.score + ' | خطا ' + state.mistakes + ' | زمان ' + formatTime(state.remainingSeconds)) : 'تیمی فعال نیست'; };
+        upd(); const iv = setInterval(() => { if (!document.getElementById('pro-fac')) clearInterval(iv); else upd(); }, 1000);
+        box.insertBefore(stat, box.children[1]);
+        const b1 = el('button', 'btn btn-sm', '🔓 باز کردن همهٔ مراحل (برای نمایش/آزمون)');
+        b1.onclick = () => { if (state.teamName) { state.unlockedStages = [1, 2, 3, 4, 5, 6]; saveState(); renderStepper(); showToast('همهٔ مراحل باز شد', 'var(--amber)'); } };
+        const b2 = el('button', 'btn btn-sm', '📋 نمایش پاسخ‌نامه‌ی مدرس');
+        b2.onclick = () => alert(answerSheet());
+        box.insertBefore(b1, box.lastChild); box.insertBefore(b2, box.lastChild);
+      };
+    
+      /* ==========================================================================
+         13. AUDIO COMFORT CONTROLS + GENTLE LEARNING CURVE (mini-lessons)
+         ========================================================================== */
+      (function audioControls() {
+        const hud = document.getElementById('btn-toggle-sound');
+        if (!hud) return;
+        const wrap = el('span', 'pro-audio');
+        const vol = document.createElement('input');
+        vol.type = 'range'; vol.min = 0; vol.max = 100; vol.value = Math.round(SoundFX.volume * 100);
+        vol.title = 'بلندی صدا'; vol.setAttribute('aria-label', 'بلندی صدا');
+        vol.oninput = () => SoundFX.setVolume(vol.value / 100);
+        const amb = el('button', 'btn btn-sm', SoundFX.ambientOn ? '🎵 موسیقی محیطی: روشن' : '🎵 موسیقی محیطی: خاموش');
+        amb.onclick = () => {
+          SoundFX.ambientOn = !SoundFX.ambientOn;
+          try { localStorage.setItem('zp_ambient', SoundFX.ambientOn ? '1' : '0'); } catch (e) {}
+          amb.textContent = SoundFX.ambientOn ? '🎵 موسیقی محیطی: روشن' : '🎵 موسیقی محیطی: خاموش';
+          SoundFX.restartAmbientLoop();
+        };
+        wrap.appendChild(vol); wrap.appendChild(amb);
+        hud.insertAdjacentElement('afterend', wrap);
+      })();
+
+      const STAR = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+      const LESSONS = {
+        1: { stars: 1, title: 'درس ۳۰ ثانیه‌ای: الگوریتم و حلقه',
+          body: 'الگوریتم یعنی دستور کار گام‌به‌گام، مثل دستور پخت املت: اول تخم‌مرغ را بشکن، بعد هم بزن، بعد سرخ کن. ترتیب مهم است! «حلقه» یعنی تکرار یک کار؛ مثلاً «۳ بار قدم بزن». برای الگوی عددی، اختلاف عددهای کنار هم را بنویسید: 2→6 (۴+)، 6→14 (۸+)، 14→30 (۱۶+). اختلاف‌ها هر بار دو برابر می‌شوند. برای شبه‌کد، جدول بکشید: x=4 → بعد از دور اول چند شد؟ بعد دور دوم؟' },
+        2: { stars: 2, title: 'درس ۳۰ ثانیه‌ای: رمز سزار',
+          body: 'در رمز سزار هر حرف چند خانه در الفبا جابه‌جا می‌شود. با جابه‌جایی ۱: A می‌شود B. برای خواندن پیام، برعکس عمل کنید: B را به A برگردانید. اسلایدر را حرکت دهید تا یک جملهٔ انگلیسی معنادار ببینید؛ همان شیفت درست است.' },
+        3: { stars: 3, title: 'درس ۳۰ ثانیه‌ای: فیشینگ و لاگ',
+          body: 'فیشینگ یعنی ایمیل جعلی برای دزدیدن رمز. نشانه‌ها: آدرس فرستندهٔ تقلبی (مثلاً یک حرف یا پسوند فرق دارد)، عجله‌ی بی‌دلیل و لینک مشکوک. لاگ مثل دفتر ورود و خروج مدرسه است؛ دنبال ورودی در ساعت عجیب (مثلاً سه بامداد) و از جای غیرعادی بگردید.' },
+        4: { stars: 4, title: 'درس ۳۰ ثانیه‌ای: پایتون و خطا',
+          body: 'کامپیوتر برنامه را خط به خط اجرا می‌کند. در پایتون بعد از for و if باید علامت : بگذاریم، وگرنه خطای نحوی می‌دهد. دستور print نتیجه را نمایش می‌دهد. اول خطا را درست کنید، بعد برنامه را اجرا کنید و خروجی را بخوانید.' },
+        5: { stars: 4, title: 'درس ۳۰ ثانیه‌ای: پایگاه داده و SQL',
+          body: 'پایگاه داده مثل یک جدول اکسل است. دستور SELECT * FROM جدول WHERE شرط یعنی: از جدول، فقط ردیف‌هایی را نشان بده که این شرط را دارند. مثلاً WHERE clearance_level = 5 فقط سطح ۵ را نشان می‌دهد.' },
+        6: { stars: 5, title: 'جمع‌بندی: همه مهارت‌ها با هم',
+          body: 'اینجا هیچ دانش جدیدی لازم نیست. کلیدهایی را که در مراحل قبل پیدا کرده‌اید در پنل «کلیدهای امنیتی» کنار هم بگذارید و راهنمای مرحله را بخوانید.' }
+      };
+      const _renderStageOrig2 = renderCurrentStage;
+      renderCurrentStage = function (keep) {
+        _renderStageOrig2(keep);
+        const ws = document.getElementById('stage-workspace');
+        const L = LESSONS[state.currentStage];
+        if (!ws || !L) return;
+        const old = document.getElementById('pro-lesson'); if (old) old.remove();
+        const d = document.createElement('details'); d.id = 'pro-lesson'; d.className = 'pro-lesson';
+        if (state.difficulty === 1 && !state.completedStages.includes(state.currentStage)) d.open = true;
+        const sm = el('summary', '', '📘 ' + L.title + '   |   درجه سختی: ' + STAR(L.stars));
+        d.appendChild(sm); d.appendChild(el('p', '', L.body));
+        ws.insertBefore(d, ws.firstChild);
+      };
+    
+      /* ==========================================================================
+         14. FOUR-LEVEL PUZZLE SETS (level 1 easy ... level 4 expert)
+         ========================================================================== */
+      const LV = {"1": {"s1": {"seq": "2, 4, 6, 8, [ ? ]", "code": "x = 2<br>for i in [1, 2, 3]:<br>&nbsp;&nbsp;&nbsp;&nbsp;x = x + 2<br>print(x)", "k": "1008"}, "s2": {"ct": "DWWDFN DW GDZQ", "k": "DAWN-03"}, "s3": {"k": "k.radmehr"}, "s4": {"m": 2, "rhs": "0", "body": "total += c * 2", "list": "[3, 4, 5, 6]", "out": "20", "wrong": "16", "k": "PY-20"}, "s5": {"k": "OMEGA-904"}, "h": {"1": "1bg6l98smzw", "2": "1fx96rbh003", "3": "2c89nhvxk1m", "4": "5jl96wf2sz", "5": "yamv9onrsu"}, "fin": "ZERO-080320", "keys": ["1008", "DAWN-03", "k.radmehr", "PY-20", "OMEGA-904"], "rev": ["seq 2,4,6,8 → 10 (+2) و حلقه x:2→4→6→8 ⇒ 08", "شیفت 3: ATTACK AT DAWN", "نفوذگر در لاگ 03:14 و ایمیل فیشینگ", "فقط : را اضافه کنید؛ مجموع دو برابر زوج‌ها 8+12", "WHERE clearance_level = 5", "ترکیب دو رقم آخر + شیفت + خروجی پایتون"]}, "2": {"s1": {"seq": "3, 7, 15, 31, [ ? ]", "code": "x = 5<br>for i in [1, 2, 3]:<br>&nbsp;&nbsp;&nbsp;&nbsp;x = x + (i * 3)<br>print(x)", "k": "6323"}, "s2": {"ct": "VWLU AOL NHAL UVD", "k": "GATE-07"}, "s3": {"k": "K.RADMEHR-185.220.101.4"}, "s4": {"m": 2, "rhs": "0", "body": "total += c * 3", "list": "[2, 5, 8, 11]", "out": "30", "wrong": "48", "k": "PY-30"}, "s5": {"k": "DELTA-418"}, "h": {"1": "24jy5glk2up", "2": "1r09yv6h2qt", "3": "1zdm3yevlsn", "4": "yehi1lcwyn", "5": "2bsenkb86jf"}, "fin": "ZERO-230730", "keys": ["6323", "GATE-07", "K.RADMEHR-185.220.101.4", "PY-30", "DELTA-418"], "rev": ["2n+1 ⇒ 63 و x:5→8→14→23", "شیفت 7: OPEN THE GATE NOW", "نام کاربری + IP مهاجم", "سه برابر زوج‌ها: 6+24", "ACTIVE با سطح ≥4 و بزرگ‌ترین id", "ترکیب سه کلید"]}, "3": {"s1": {"seq": "1, 4, 10, 22, 46, [ ? ]", "code": "x = 2<br>for i in [1, 2, 3, 4]:<br>&nbsp;&nbsp;&nbsp;&nbsp;x = x * 2 + i<br>print(x)", "k": "9458"}, "s2": {"ct": "HVS GSFJSF FCCA VWRSG GSQFSHG", "k": "ROOM-14"}, "s3": {"k": "K.RADMEHR-47"}, "s4": {"m": 2, "rhs": "1", "body": "total += c * c", "list": "[1, 2, 3, 4, 5]", "out": "35", "wrong": "20", "k": "PY-35"}, "s5": {"k": "DATA_ARCHIVE-4"}, "h": {"1": "1qansqkh5jw", "2": "15o9uzbyvrg", "3": "4ys0k72smy", "4": "1ly6rf67vcq", "5": "bcrepq94mt"}, "fin": "ZERO-581435", "keys": ["9458", "ROOM-14", "K.RADMEHR-47", "PY-35", "DATA_ARCHIVE-4"], "rev": ["a→2a+2 ⇒ 94 و x→2x+i ⇒ 58", "شیفت 14: THE SERVER ROOM HIDES SECRETS", "فاصله 03:14:02 تا 03:14:49 = 47 ثانیه", "فقط فردها به توان ۲: 1+9+25", "کارمند SUSPENDED: DATA_ARCHIVE با سطح 4", "ترکیب سه کلید"]}, "4": {"s1": {"seq": "2, 3, 5, 9, 17, [ ? ]", "code": "x = 1<br>for i in [1, 2, 3, 4, 5]:<br>&nbsp;&nbsp;&nbsp;&nbsp;if i % 2 == 0:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;x = x * 3<br>&nbsp;&nbsp;&nbsp;&nbsp;else:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;x = x + i<br>print(x)", "k": "3332"}, "s2": {"ct": "SXKH GXOXK LEXXIL UXGXTMA ETU", "k": "SLEEPS-19"}, "s3": {"k": "KR-128-4"}, "s4": {"m": 3, "rhs": "0 and c > 10", "body": "total += c // 3", "list": "[6, 9, 12, 15, 18, 21]", "out": "22", "wrong": "0", "k": "PY-22"}, "s5": {"k": "13-GUEST-009"}, "h": {"1": "2anflb1qr33", "2": "22ognlrb60z", "3": "dxrtaddfk9", "4": "26yhppfsp3w", "5": "1dd72ewmd0u"}, "fin": "ZERO-321922", "keys": ["3332", "SLEEPS-19", "KR-128-4", "PY-22", "13-GUEST-009"], "rev": ["اختلاف‌ها 1,2,4,8 ⇒ 33 و ردیابی شرطی x ⇒ 32", "شیفت 19: ZERO NEVER SLEEPS BENEATH LAB", "KR، 03:14:02 تا 03:16:10 = 128 ثانیه، 4 تلاش ناموفق", "مضرب 3 بزرگ‌تر از 10 تقسیم بر 3: 4+5+6+7", "مجموع ACTIVE=3+1+5+4=13 و INACTIVE=GUEST-009", "ترکیب سه کلید"]}};
+      function PZ() { const l = LV[state.difficulty] || LV[2]; return { seq: l.s1.seq, code: l.s1.code, k1: l.s1.k, ct: l.s2.ct, k2: l.s2.k, k3: l.s3.k, k4: l.s4.k, k5: l.s5.k,
+        m: l.s4.m, rhs: l.s4.rhs, body: l.s4.body, list: l.s4.list, out: l.s4.out, wrong: l.s4.wrong, h: l.h }; }
+      function chkAns(n, v) { return H(String(v).toUpperCase().replace(/\s+/g, '')) === PZ().h[n]; }
+      function LV_REVIEW() {
+        const l = LV[state.difficulty] || LV[2];
+        return l.keys.concat([l.fin]).map((k, i) => ({ code: k, detail: l.rev[i] }));
+      }
+      function answerSheet() {
+        return [1, 2, 3, 4].map(n => 'سطح ' + n + ': ' + LV[n].keys.concat([LV[n].fin]).map((k, i) => (i + 1) + '=' + k).join(' | ')).join('\n');
+      }
+      const GEN_HINTS = {
+        1: ['راهنمایی ۱: اختلاف عددهای کنار هم را بنویسید و برای شبه‌کد جدول i و x بکشید.', 'راهنمایی ۲: کد ۴ رقمی = [عدد بعدی دنباله، دو رقمی][خروجی x، دو رقمی] و ترتیب بلوک‌ها را هم درست کنید.'],
+        2: ['راهنمایی ۱: اسلایدر را حرکت دهید تا یک جملهٔ انگلیسی معنادار بسازید؛ آن عدد، کلید است.', 'راهنمایی ۲: قالب پاسخ [کلمهٔ سوم]-[کلید دو رقمی] است؛ مثلاً شیفت ۷ را 07 بنویسید.'],
+        3: ['راهنمایی ۱: لاگ، ایمیل و فایل‌ها را کنار هم بخوانید و نشانه‌های فیشینگ را پیدا کنید.', 'راهنمایی ۲: قالب پاسخ را در کادر «مأموریت سطح» بخوانید و ثانیه‌ها را از ساعت لاگ‌ها حساب کنید.'],
+        4: ['راهنمایی ۱: خطای خط ۳ را با : برطرف کنید و علامت مقایسهٔ شرط if را درست انتخاب کنید.', 'راهنمایی ۲: خروجی ترمینال را با پیشوند PY- بنویسید؛ اگر نتیجه عجیب بود شرط را دوباره بخوانید.'],
+        5: ['راهنمایی ۱: از دکمه‌های آماده یا کوئری خودتان با WHERE و ORDER BY استفاده کنید.', 'راهنمایی ۲: قالب پاسخ در کادر «مأموریت سطح» نوشته شده است؛ ستون‌ها را دقیق بخوانید.'],
+        6: ['راهنمایی ۱: دو رقم آخر کلید مرحله ۱، عدد شیفت مرحله ۲ و خروجی پایتون مرحله ۴ را بردارید.', 'راهنمایی ۲: ZERO- و سه عدد دو رقمی را بدون فاصله پشت هم بنویسید.']
+      };
+      function hintText(stId, i, meta) { return state.difficulty === 1 && stId !== 1 && stId !== 6 ? meta.hints[i] : (state.difficulty === 1 ? meta.hints[i] : GEN_HINTS[stId][i]); }
+      const MISSION = {
+        3: { 2: 'پاسخ را به شکل [نام‌کاربری]-[IP مهاجم] بنویسید (قالب: user-1.2.3.4).',
+             3: 'پاسخ = [نام‌کاربری]-[ثانیه‌های بین اولین تلاش ناموفق و ورود موفق همان کاربر] (قالب: user-30).',
+             4: 'پاسخ = [حروف اول نام و نام‌خانوادگی نفوذگر]-[ثانیه از اولین تلاش ناموفق تا هشدار خروج داده]-[تعداد تلاش‌های ناموفق] (قالب: AB-90-2).' },
+        5: { 2: 'پاسخ = access_code کارمند ACTIVE با سطح ۴ یا بالاتر که id بزرگ‌تری دارد.',
+             3: 'پاسخ = [department]-[clearance_level] کارمندی که status او SUSPENDED است (قالب: ABC-9).',
+             4: 'پاسخ = [مجموع clearance_level همهٔ کارمندان ACTIVE]-[access_code رکورد INACTIVE] (قالب: 9-ABC-1).' }
+      };
+      const _renderStageOrig3 = renderCurrentStage;
+      renderCurrentStage = function (keep) {
+        _renderStageOrig3(keep);
+        const ws = document.getElementById('stage-workspace');
+        const m = MISSION[state.currentStage] && MISSION[state.currentStage][state.difficulty];
+        const old = document.getElementById('pro-mission'); if (old) old.remove();
+        if (!ws || !m) return;
+        const d = el('div', 'pro-lesson'); d.id = 'pro-mission'; d.style.borderColor = 'var(--amber)'; d.style.background = 'var(--amber-dim)';
+        d.appendChild(el('strong', 'text-amber', '🎯 مأموریت سطح ' + state.difficulty + ' (به‌جای سؤال پیش‌فرض این مرحله):'));
+        d.appendChild(el('p', '', m));
+        ws.insertBefore(d, ws.firstChild);
+      };
+    })();
+  </script>
+</body>
+</html>
